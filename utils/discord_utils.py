@@ -18,6 +18,9 @@ or deduplicating important code that applies broadly to any Discord facing comma
 Used throughout the bot.
 """
 
+# The category's ID regex
+CATEGORY_ID_RE = re.compile(r"<#([0-9]{15,20})>|([0-9]{15,20})")
+
 #################
 # SENDS MESSAGE #
 #################
@@ -649,10 +652,11 @@ async def find_category(
     ctx: commands.Context,
     category_name: nextcord.CategoryChannel | str,
 ) -> nextcord.CategoryChannel | None:
-    """Uses nextcord.py's CategoryChannelConverter to convert the name to a discord CategoryChannel
+    """Finds a category in this server by its name, its ID or its mention (<#ID>).
+    Names are tried as typed, then in upper, title, capitalized and lower case.
     Arguments:
         - ctx (nextcord.ext.commands.Context): The command's context
-        - category_name (str): The name of the category
+        - category_name (str): The name, ID or mention of the category
     Returns:
         - category (nextcord.CategoryChannel): the category or None if not found"""
     if isinstance(category_name, nextcord.CategoryChannel) or category_name is None:
@@ -671,6 +675,13 @@ async def find_category(
     for cand in candidates:
         if cand in cat_names:
             return await commands.CategoryChannelConverter().convert(ctx, cand)
+
+    # Maybe the category's ID or its mention
+    match = CATEGORY_ID_RE.fullmatch(category_name.strip())
+    if match:
+        category = ctx.guild.get_channel(int(match.group(1) or match.group(2)))
+        if isinstance(category, nextcord.CategoryChannel):
+            return category
 
     return None
 
