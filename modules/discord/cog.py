@@ -5,12 +5,80 @@ import emoji
 import nextcord
 from nextcord.ext import commands
 
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, paging_utils
 
 """
 Discord module. Functions and commands related specifically to discord functionality, that does not intersect with any other modules.
 For example, pinning/unpinning messages, or getting statistics for a server.
 """
+
+# ~listpins shows this many pins per page.
+PINS_PER_PAGE = 10
+# Characters of each pin's text shown in ~listpins.
+PIN_PREVIEW_LENGTH = 100
+
+
+IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".webp")
+
+
+def is_image(attachment: nextcord.Attachment) -> bool:
+    """Whether Discord would show this attachment as an image."""
+    if attachment.content_type:
+        return attachment.content_type.startswith("image/")
+    return attachment.filename.lower().endswith(IMAGE_EXTENSIONS)
+
+
+def pin_header(number: int, pin: nextcord.Message) -> str:
+    """First line of pin, with number, jump link, author, date and how many files it has."""
+    header = (
+        f"**{number}.** [Jump]({pin.jump_url}) · {pin.author.display_name} · "
+        f"<t:{int(pin.created_at.timestamp())}:d>"
+    )
+    if pin.attachments:
+        header += f" · 📎 {len(pin.attachments)}"
+    return header
+
+
+def pin_preview(pin: nextcord.Message) -> str:
+    """The start of a pin's text on one line, or what it holds if it has no text."""
+    text = " ".join(pin.content.split())
+    if not text:
+        if pin.attachments:
+            first = pin.attachments[0]
+            kind = "image" if is_image(first) else "file"
+            name = nextcord.utils.escape_markdown(first.filename)
+            return f"*({kind}: {name})*"
+        if pin.embeds:
+            return "*(embed)*"
+        return "*(no text)*"
+    if len(text) > PIN_PREVIEW_LENGTH:
+        text = text[: PIN_PREVIEW_LENGTH - 1].rstrip() + "…"
+    # Keep a preview from opening formatting that runs into the next line
+    return nextcord.utils.escape_markdown(text)
+
+
+def pin_pages(channel_name: str, pins: list[nextcord.Message]) -> list[nextcord.Embed]:
+    """The ~listpins reply"""
+    lines = [
+        f"{pin_header(number, pin)}\n{pin_preview(pin)}"
+        for number, pin in enumerate(pins, start=1)
+    ]
+    chunks = [
+        lines[i : i + PINS_PER_PAGE] for i in range(0, len(lines), PINS_PER_PAGE)
+    ] or [[]]
+
+    count = f"{len(pins)} pinned message{'' if len(pins) == 1 else 's'}"
+    embeds = []
+    for number, chunk in enumerate(chunks, start=1):
+        embed = discord_utils.create_embed()
+        embed.title = f"Pins in #{channel_name}"[:256]
+        embed.description = "\n\n".join(chunk) or "There are no pinned messages here."
+        footer = count
+        if len(chunks) > 1:
+            footer += f" • Page {number}/{len(chunks)}"
+        embed.set_footer(text=footer)
+        embeds.append(embed)
+    return embeds
 
 
 class DiscordCog(commands.Cog, name="Discord"):
@@ -155,26 +223,16 @@ class DiscordCog(commands.Cog, name="Discord"):
 
     @commands.command(name="lspin", aliases=["lspins", "listpin", "listpins"])
     async def listpin(self, ctx: commands.Context):
-        """Lists all the pinned posts in the current channel
+        """Lists the pinned messages in the current channel, newest first
+
+        Each pin shows who posted it, when, how many files it has (📎),
+        and the start of its text.
+        Long lists are split into pages with ◀ ▶ buttons.
 
         Usage: `~listpins~`
         """
-
-        embed = discord_utils.create_embed()
-
         pins = await ctx.message.channel.pins()
-        strmsg = ""
-        i = 1
-        for pin in pins:
-            strmsg = strmsg + f"[Msg{i}]({pin.jump_url}) : "
-            i += 1
-
-        embed.add_field(
-            name="Success",
-            value=f"There are {len(pins)} pinned posts on this channel.\n{strmsg[:-3]}",
-            inline=False,
-        )
-        await discord_utils.send_message(ctx, embed)
+        await paging_utils.send_pages(ctx, pin_pages(ctx.message.channel.name, pins))
 
     #######################
     # STATISTICS COMMANDS #
