@@ -136,7 +136,7 @@ class DiscordCog(commands.Cog, name="Discord"):
     async def pinme(self, ctx: commands.Context):
         """Pins the message that called it.
 
-        Usage : `~pinme Message`
+        Usage: `~pinme Message`
         """
         embed_or_none = await discord_utils.pin_message(ctx.message)
         # Error pinning, send error message to user
@@ -229,7 +229,7 @@ class DiscordCog(commands.Cog, name="Discord"):
         and the start of its text.
         Long lists are split into pages with ◀ ▶ buttons.
 
-        Usage: `~listpins~`
+        Usage: `~listpins`
         """
         pins = await ctx.message.channel.pins()
         await paging_utils.send_pages(ctx, pin_pages(ctx.message.channel.name, pins))
