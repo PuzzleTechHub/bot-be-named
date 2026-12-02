@@ -286,6 +286,8 @@ class DiscordCog(commands.Cog, name="Discord"):
     async def catstats(self, ctx: commands.Context, cat_name: str = ""):
         """Get category stats
 
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Verified Roles only.
         Usage: `~catstats` (current category)
         Usage: `~catstats "Cat Name"` (Named category)

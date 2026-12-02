@@ -378,6 +378,8 @@ class ArchiveCog(commands.Cog, name="Archive"):
     async def archivecategory(self, ctx: commands.Context, *args: str):
         """Command to download the history of every text and forum channel in the category
 
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Verified Roles only.
         Usage: `~archivecategory "Category name"`
         """

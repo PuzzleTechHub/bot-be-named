@@ -196,6 +196,8 @@ class LionCog(commands.Cog, name="Lion"):
         Attempts to search smart, for example `~mtalion "MH21 Students"` will search for "MH21 Students Archive" and "MH21 Archive" categories.
         Some other common variants for "Archive" will also be attempted.
 
+        The archive category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Solver Roles only.
         Usage: `~mtalion`
         Usage: `~mtalion archive_category_name`

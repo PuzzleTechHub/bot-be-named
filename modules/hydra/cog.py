@@ -701,6 +701,8 @@ class HydraCog(commands.Cog, name="Hydra"):
         Attempts to search smart, for example `~mtahydra "MH21 Students"` will search for "MH21 Students Archive" and "MH21 Archive" categories.
         Some other common variants for "Archive" will also be attempted.
 
+        The archive category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Solver Roles only.
         Usage: `~mtahydra`
         Usage: `~mtahydra archive_category_name`
@@ -1570,6 +1572,8 @@ class HydraCog(commands.Cog, name="Hydra"):
         """Does the rough opposite of ~mtahydra. Moves the channel into the main hunt category and moves the sheet into the active section.
         If I cannot find the main hunt category, I will ask the user to specify it.
         To move only the channel and leave the sheet alone, use `~unmta`.
+
+        The main hunt category can be its name, its ID or its mention (`<#ID>`).
 
         Permission Category : Solver Roles only.
         Usage: `~unmtahydra`

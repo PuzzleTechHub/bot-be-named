@@ -40,6 +40,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
     ):
         """Command to move channels to category with given name
 
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Note that channels may be mentioned or named, but a channel is named "all", then it must be mentioned to avoid issues.
 
         Permission Category : Verified Roles only.
@@ -336,6 +338,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         category_arg: nextcord.CategoryChannel | str = "",
     ):
         """Command to create channel in a given category. If given no category name, it defaults to current category.
+
+        The category can be its name, its ID or its mention (`<#ID>`).
 
         Permission Category : Verified Roles only.
         Usage: `~createchannel new-channel-name` (creates new-channel-name in the category it's called from)
@@ -788,8 +792,12 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
     async def categorysort(self, ctx: commands.Context, cat_name: str = ""):
         """Sort all channels in a category by name. Specifically for puzzle hunts, channels without a prefix come first,
         then `solvedish-`, `backsolved-`, `solved-` and `postsolved-` channels, in that order.
+
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Verified Roles only.
-        Usage: `~categorysort`
+        Usage: `~categorysort` (Sorts the current category)
+        Usage: `~categorysort "Cat A"` (Sorts the given category)
         """
         embed = discord_utils.create_embed()
 
@@ -887,6 +895,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Note that if you use more than 2 category renaming commands quickly, Discord automatically stops any more channel-name changes for 10 more minutes.
         Those categories will have to be renamed manually, or wait for the full 10 mins.
 
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Verified Roles only.
         Usage: `~renamecat newname` (Changes current category name to newname)
         Usage: `~renamecat "CatA" CatB` (Changes CatA name to CatB)
@@ -930,6 +940,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
     async def synccategory(self, ctx: commands.Context, cat_name: str = ""):
         """Changes permissions of all channels in Current Category to be synced to Cat-permissions.
         So any channel with different role permissions set up is reverted.
+
+        The category can be its name, its ID or its mention (`<#ID>`).
 
         Permission Category : Trusted Roles only.
         Usage: `~synccat` (Syncs current category)
@@ -990,6 +1002,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         """Shifts a category to below another category.
 
         Note : Use "0" or "top" instead to say "Top of the server". But if a category in the server is named "top" or "0" then the respective argument won't work
+
+        Categories can be given by name, ID or mention (`<#ID>`).
 
         Permission Category : Verified Roles only.
         Usage: `~shiftcat "Category A" "Category B"` (Shifts Cat A to just below Cat B)
@@ -1088,6 +1102,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         If roles are given, takes OrigRole's perms in OrigCat and clones them for Targetrole in TargetCat.
         Creates targetCat if it doesn't exist already.
         Create targetRole if it doesn't exist already (with same server permissions). See `~clonerole` for example.
+
+        Categories can be given by name, ID or mention (`<#ID>`).
 
         Permission Category : Verified Roles only.
         Usage: `~clonecategory "Category A" "Category B"` (Clones Cat A as Cat B)
@@ -1206,6 +1222,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
     async def listcategories(self, ctx: commands.Context, cat_name: str = ""):
         """List all the categories in a server. If Category is provided, list all channels in it.
 
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Admin or Bot Owner only.
         Usage: `~listcat` (List all the categories in the server)
         Usage: `~listcat "Cat A"` (List all the channels in the given category)
@@ -1255,8 +1273,10 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
     async def deletecategory(self, ctx: commands.Context, cat_name: str = ""):
         """Delete a category in the server. Requires emoji confirmation
 
+        The category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Admin only.
-        Usage: `~deletecat "Cat A"` (List all the channels in the given category)
+        Usage: `~deletecat "Cat A"` (Deletes Cat A and all its channels, after you confirm)
         """
         embed = discord_utils.create_embed()
 
@@ -1425,6 +1445,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Attempts to search smart, for example `~mta "MH21 Students"` will search for "MH21 Students Archive" and "MH21 Archive" categories.
         Some other common variants for "Archive" will also be attempted.
 
+        The archive category can be its name, its ID or its mention (`<#ID>`).
+
         Permission Category : Solver Roles only.
         Usage: `~mta`
         Usage: `~movetoarchive archive_category_name`
@@ -1439,6 +1461,8 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
 
         The main hunt category is the one tethered to the same sheet, if any, or else the archive's name
         without "Archive", e.g. `MH21 Archive 2` -> `MH21`. If I cannot find it, I will ask the user to specify it.
+
+        The main hunt category can be its name, its ID or its mention (`<#ID>`).
 
         Permission Category : Solver Roles only.
         Usage: `~unmta`
