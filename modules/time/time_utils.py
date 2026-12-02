@@ -33,8 +33,8 @@ def format_utc_offset(timezone_dict):
         offset_str = f"{sign}{hours_offset:02d}:{minutes_offset:02d}"
 
         return f"{tz_abbr} (UTC{offset_str})"
-    except Exception:
-        # Fallback in case of error
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError):
+        # Python doesn't know the timezone, so use the offsets the API gave
         raw_offset = timezone_dict["gmtOffset"]
         dst_offset = timezone_dict["dstOffset"]
         if raw_offset == dst_offset:

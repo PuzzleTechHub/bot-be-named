@@ -9,7 +9,7 @@ from gspread.worksheet import Worksheet
 from nextcord.ext import commands
 
 import database
-from utils import batch_update_utils, discord_utils, sheets_constants
+from utils import batch_update_utils, discord_utils, logging_utils, sheets_constants
 
 """
 Sheets utils. Useful for any commands that require Google Sheets.
@@ -1034,12 +1034,6 @@ async def findchanidcell(
             f"Did you forget to add one?",
         )
         return None
-    except Exception as e:
-        await discord_utils.send_failure(
-            ctx,
-            f"An unknown error occurred when trying to open the tethered sheet. Error: {str(e)}",
-        )
-        return None
 
     overview_values = overview_wrapper.overview_data
     id_to_row = {
@@ -1137,12 +1131,6 @@ async def sheet_move_to_archive(gspread_client, ctx: commands.Context):
             value="Could not find associated tab for puzzle in the tethered sheet.",
             inline=False,
         )
-    except Exception as e:
-        embed.add_field(
-            name="Failed",
-            value=f"Unknown error: `{str(e)}`",
-            inline=False,
-        )
     await discord_utils.send_message(ctx, embed)
 
 
@@ -1201,14 +1189,6 @@ async def batch_create_puzzle_channels(
             f"Did the permissions change?",
         )
         return []
-    except Exception as e:
-        embed = discord_utils.create_embed()
-        embed.add_field(
-            name="Failed",
-            value=f"Could not open the sheet. Error: {str(e)}",
-        )
-        await discord_utils.send_message(ctx, embed)
-        return []
 
     # Create discord channels
     channels = []
@@ -1229,21 +1209,17 @@ async def batch_create_puzzle_channels(
             skipped_puzzles.append(puzzle_name)
             continue
 
-        try:
-            new_channel = await discord_utils.createchannelgeneric(
-                ctx.guild, ctx.channel.category, puzzle_name
-            )
-
-            if new_channel is None:
-                raise Exception("Channel creation returned None")
-
+        new_channel = await discord_utils.createchannelgeneric(
+            ctx.guild, ctx.channel.category, puzzle_name
+        )
+        if new_channel is not None:
             channels.append((puzzle_name, tab_name, puzzle_url, notes, new_channel))
-
-        except Exception as e:
+        else:
             embed = discord_utils.create_embed()
             embed.add_field(
                 name="Failed",
-                value=f"Could not create channel for `{puzzle_name}`. Error: {str(e)}",
+                value=f"Could not create channel for `{puzzle_name}`. "
+                "Do I have permission, and is the category full?",
                 inline=False,
             )
             await discord_utils.send_message(ctx, embed)
@@ -1288,7 +1264,8 @@ async def batch_create_puzzle_channels(
             return []
         else:
             raise
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - the channels exist, so say which step failed
+        logging_utils.log_caught_error(e, "creating puzzle tabs")
         embed = discord_utils.create_embed()
         embed.add_field(
             name="Failed",
@@ -1433,9 +1410,10 @@ async def batch_create_puzzle_channels(
                     embed_or_none = await discord_utils.pin_message(msg3)
                     if embed_or_none is None:
                         await msg3.add_reaction(emoji.emojize(":pushpin:"))
-            except Exception:
-                pass
-        except Exception as e:
+            except nextcord.HTTPException:
+                pass  # The welcome messages and pins are nice to have
+        except Exception as e:  # noqa: BLE001 - one puzzle's failure shouldn't stop the rest
+            logging_utils.log_caught_error(e, f"setting up {puzzle_name}")
             embed = discord_utils.create_embed()
             embed.add_field(
                 name="Failed",
@@ -1453,7 +1431,8 @@ async def batch_create_puzzle_channels(
     except gspread.exceptions.APIError as e:
         await handle_gspread_error(ctx, e)
         return []
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - the channels and tabs exist, so say which step failed
+        logging_utils.log_caught_error(e, "updating puzzle tabs")
         embed = discord_utils.create_embed()
         embed.add_field(
             name="Failed",

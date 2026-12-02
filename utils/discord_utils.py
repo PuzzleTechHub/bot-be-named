@@ -636,16 +636,11 @@ async def find_guild(
         - guild (nextcord.Guild): the guild or None if not found"""
     if (isinstance(guild_name, nextcord.Guild)) or guild_name is None:
         return guild_name
-    guild = None
-    try:
-        guilds = ctx.bot.guilds
-        for currguild in guilds:
-            if guild_name == currguild.name:
-                guild = currguild
-                break
-    except Exception:
-        pass
-    return guild
+    bot = getattr(ctx, "bot", None)
+    for currguild in getattr(bot, "guilds", []):
+        if guild_name == currguild.name:
+            return currguild
+    return None
 
 
 async def find_category(
@@ -895,7 +890,8 @@ async def chunk_all_guilds(guilds: list[nextcord.Guild]) -> list[nextcord.Guild]
         try:
             if not await ensure_members_cached(guild):
                 failed.append(guild)
-        except Exception:  # Don't let one guild stop the rest
+        except Exception as e:  # noqa: BLE001 - don't let one guild stop the rest
+            logging_utils.log_caught_error(e, f"fetching the members of {guild.name}")
             failed.append(guild)
     return failed
 

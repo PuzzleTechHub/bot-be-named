@@ -223,7 +223,12 @@ async def test_ensure_members_cached_without_members_intent():
     assert await discord_utils.ensure_members_cached(guild) is False
 
 
-async def test_chunk_all_guilds_carries_on_after_a_failure():
+async def test_chunk_all_guilds_carries_on_after_a_failure(monkeypatch):
+    logged = []
+    monkeypatch.setattr(
+        logging_utils, "log_caught_error", lambda e, where: logged.append((e, where))
+    )
+
     async def broken():
         raise RuntimeError("gateway closed")
 
@@ -234,6 +239,9 @@ async def test_chunk_all_guilds_carries_on_after_a_failure():
     assert await discord_utils.chunk_all_guilds(guilds) == [guilds[1]]
     assert guilds[0].chunk_calls == 1
     assert guilds[2].chunk_calls == 1
+    [(error, where)] = logged
+    assert str(error) == "gateway closed"
+    assert where == "fetching the members of Guild 1"
 
 
 async def test_find_guild():

@@ -8,7 +8,9 @@ target-version = "py312"
 # returns a value on some paths must say what it returns on the rest), and flake8-simplify
 # (SIM) without SIM300: it reads ALL_CAPS module dicts the tests change, like
 # database.CHANNEL_MIRRORS, as constants and asks for `assert {...} == x`.
-select = ["E4", "E7", "E9", "F", "UP", "RUF013", "I", "B", "ASYNC", "RET503", "SIM"]
+# BLE001, S110 and S112 flag `except Exception`, which hides bugs from the error log;
+# the few places that must carry on after any error say why in a `noqa` comment.
+select = ["E4", "E7", "E9", "F", "UP", "RUF013", "I", "B", "ASYNC", "RET503", "SIM", "BLE001", "S110", "S112"]
 ignore = ["SIM300"]
 
 [tool.pytest.ini_options]

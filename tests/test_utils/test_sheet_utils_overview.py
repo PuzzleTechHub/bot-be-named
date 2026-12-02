@@ -190,7 +190,6 @@ async def test_findchanidcell_skips_blank_rows(ctx):
     [
         (api_error("PERMISSION_DENIED", "denied"), "unable to open the tethered sheet"),
         (gspread.exceptions.SpreadsheetNotFound(), "no tab named 'Overview'"),
-        (RuntimeError("boom"), "unknown error occurred"),
     ],
 )
 async def test_findchanidcell_errors(ctx, error, text):
@@ -198,6 +197,14 @@ async def test_findchanidcell_errors(ctx, error, text):
     assert await sheet_utils.findchanidcell(client, ctx, SHEET, [201]) is None
     [embed] = ctx.sent_embeds
     assert text in embed.fields[0].value
+
+
+async def test_findchanidcell_leaves_other_errors_to_the_error_handler(ctx):
+    # The error handler logs them and tells the user, instead of the error text in the channel
+    client = FakeClient({SHEET: RuntimeError("boom")})
+    with pytest.raises(RuntimeError, match="boom"):
+        await sheet_utils.findchanidcell(client, ctx, SHEET, [201])
+    assert ctx.sent_embeds == []
 
 
 # handle_gspread_error

@@ -1,4 +1,5 @@
 import os
+import traceback
 from datetime import datetime
 
 import aiohttp
@@ -36,6 +37,17 @@ async def send_to_webhook(text: str):
     log_to_file(error_constants.ERROR_WEBHOOKFILE, text)
 
 
+def log_caught_error(error: BaseException, where: str) -> None:
+    """Write an error the code caught and carried on from to the error log (see ~errorlog).
+
+    For the few places that must keep going after any error, like a command that has
+    already deleted a channel and still has to report what happened to its sheet tab."""
+    trace = "".join(traceback.format_exception(error))
+    text = f"Caught in {where}:\n{trace}"
+    print_with_timestamp(text)
+    log_to_file(error_constants.ERROR_LOGFILE, text)
+
+
 def print_with_timestamp(text: str) -> None:
     """Print the message to the console, with the current time"""
     print(f"[ {datetime.now().strftime('%m-%d-%Y, %H:%M:%S')} ] {text}")
@@ -50,7 +62,7 @@ async def log_command(command: str, guild, channel, author: str) -> None:
     print_with_timestamp(text)
     try:
         await send_to_webhook(text)
-    except Exception:
+    except Exception:  # noqa: BLE001 - logging a command must never stop the command
         print("Webhook failed")
 
 

@@ -57,6 +57,18 @@ async def test_send_to_webhook_without_webhook_still_logs(in_tmp_dir, monkeypatc
     assert "text" in _webhook_log(in_tmp_dir)
 
 
+def test_log_caught_error_goes_to_the_error_log(in_tmp_dir, capsys):
+    try:
+        raise ValueError("bad row")
+    except ValueError as e:
+        logging_utils.log_caught_error(e, "~deletehydra (tab)")
+    text = (in_tmp_dir / error_constants.ERROR_LOGFILE).read_text()
+    assert "Caught in ~deletehydra (tab):" in text
+    assert "Traceback" in text
+    assert "ValueError: bad row" in text
+    assert "ValueError: bad row" in capsys.readouterr().out
+
+
 async def test_log_command_in_server(in_tmp_dir, monkeypatch, capsys):
     webhook = FakeWebhook()
     monkeypatch.setattr(logging_utils, "webhook", webhook, raising=False)

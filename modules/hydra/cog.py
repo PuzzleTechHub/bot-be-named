@@ -18,6 +18,7 @@ from utils import (
     command_predicates,
     discord_utils,
     google_utils,
+    logging_utils,
     sheet_utils,
     sheets_constants,
     solved_utils,
@@ -368,11 +369,6 @@ class HydraCog(commands.Cog, name="Hydra"):
         except gspread.exceptions.APIError as e:
             await sheet_utils.handle_gspread_error(ctx, e, embed)
             return
-        except Exception as e:
-            embed = discord_utils.create_failure_embed(
-                f"An error occurred while renaming: `{str(e)}`"
-            )
-            await discord_utils.send_message(ctx, embed)
 
     @command_predicates.is_solver()
     @commands.command(name="catsummaryhydra", aliases=["categorysummaryhydra"])
@@ -404,55 +400,42 @@ class HydraCog(commands.Cog, name="Hydra"):
         # Set initial message to be variable to delete after success/failure
         initial_message = (await discord_utils.send_message(ctx, start_embed))[0]
 
-        try:
-            messages = []
-            seen_channels = set()  # A channel can be visible to more than one role
+        messages = []
+        seen_channels = set()  # A channel can be visible to more than one role
 
-            overview_col = sheets_constants.NOTES_COLUMN
-            _, col_idx = gspread.utils.a1_to_rowcol(overview_col + "1")
-            for role in matched_roles:
-                categories = summary_utils.get_role_categories(ctx.guild, role)
-                entries, failed = await summary_utils.get_roles_channels(
-                    self.gspread_client, ctx, role, categories
-                )
-
-                for currchan in failed:
-                    if currchan.id in seen_channels:
-                        continue
-                    seen_channels.add(currchan.id)
-                    messages.append(f"- {currchan.mention} - **Failed to load sheet!**")
-
-                for currchan, rownum, overview_values in entries:
-                    if currchan.id in seen_channels:
-                        continue
-                    seen_channels.add(currchan.id)
-
-                    # Safe get overview values
-                    try:
-                        overview_desc = overview_values[rownum - 1][col_idx - 1]
-                    except Exception:
-                        overview_desc = None
-                    if overview_desc:
-                        preview = (
-                            overview_desc[: hydra_constants.OVERVIEW_DESC_PREVIEW]
-                            + "..."
-                            if len(overview_desc)
-                            > hydra_constants.OVERVIEW_DESC_PREVIEW
-                            else overview_desc
-                        )
-                        messages.append(f"- {currchan.mention} - {preview}")
-                    else:
-                        messages.append(f"- {currchan.mention} - *(empty description)*")
-        except Exception as e:
-            embed = discord_utils.create_embed()
-            embed.add_field(
-                name="Failed",
-                value=f"An error occurred while summarizing. Error: {str(e)}",
-                inline=False,
+        overview_col = sheets_constants.NOTES_COLUMN
+        _, col_idx = gspread.utils.a1_to_rowcol(overview_col + "1")
+        for role in matched_roles:
+            categories = summary_utils.get_role_categories(ctx.guild, role)
+            entries, failed = await summary_utils.get_roles_channels(
+                self.gspread_client, ctx, role, categories
             )
-            await discord_utils.send_message(ctx, embed)
-            await initial_message.delete()
-            return
+
+            for currchan in failed:
+                if currchan.id in seen_channels:
+                    continue
+                seen_channels.add(currchan.id)
+                messages.append(f"- {currchan.mention} - **Failed to load sheet!**")
+
+            for currchan, rownum, overview_values in entries:
+                if currchan.id in seen_channels:
+                    continue
+                seen_channels.add(currchan.id)
+
+                # Safe get overview values
+                try:
+                    overview_desc = overview_values[rownum - 1][col_idx - 1]
+                except IndexError:
+                    overview_desc = None
+                if overview_desc:
+                    preview = (
+                        overview_desc[: hydra_constants.OVERVIEW_DESC_PREVIEW] + "..."
+                        if len(overview_desc) > hydra_constants.OVERVIEW_DESC_PREVIEW
+                        else overview_desc
+                    )
+                    messages.append(f"- {currchan.mention} - {preview}")
+                else:
+                    messages.append(f"- {currchan.mention} - *(empty description)*")
 
         if not messages:
             embed = discord_utils.create_embed()
@@ -1066,7 +1049,8 @@ class HydraCog(commands.Cog, name="Hydra"):
                     except gspread.exceptions.WorksheetNotFound:
                         # The channel is already gone, so carry on and say why in the report.
                         tab_problem = "the tab was already deleted"
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
+                        logging_utils.log_caught_error(e, "~deletehydra (tab)")
                         tab_problem = f"{type(e).__name__}: {e}"[:300]
 
                 # 5. Delete overview row
@@ -1095,8 +1079,9 @@ class HydraCog(commands.Cog, name="Hydra"):
 
                             row_moved = True
 
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001
                         # Same as the tab: carry on and say why in the report.
+                        logging_utils.log_caught_error(e, "~deletehydra (Overview row)")
                         row_problem = f"{type(e).__name__}: {e}"[:300]
 
                 # Delete progress message
@@ -1138,11 +1123,6 @@ class HydraCog(commands.Cog, name="Hydra"):
             except nextcord.Forbidden:
                 embed = discord_utils.create_failure_embed(
                     "I do not have permission to delete the channel."
-                )
-                await discord_utils.send_message(ctx, embed)
-            except Exception as e:
-                embed = discord_utils.create_failure_embed(
-                    f"An unknown error occurred: {str(e)}"
                 )
                 await discord_utils.send_message(ctx, embed)
 
@@ -1225,92 +1205,78 @@ class HydraCog(commands.Cog, name="Hydra"):
                 await discord_utils.send_message(ctx, embed)
                 continue
 
-            try:
-                # 1. Fetch initial messages from each channel across categories given
-                channel_histories = []
-                total_channels = 0
-                for ch, _, _ in entries:
-                    try:
-                        history = []
-                        async for m in ch.history(
-                            limit=hydra_constants.HISTORY_FETCH_LIMIT
-                        ):
-                            history.append(m)
-                        total_channels += 1
-                        if history:
-                            channel_histories.append(
-                                (ch, history, 0)
-                            )  # (channel, messages, current_index)
-                    except Exception:
-                        # Skip channels we cant read
-                        continue
-
-                # 2. Initialize Min-Heap with the first message from each channel
-                min_heap = []
-                for ch, history, idx in channel_histories:
-                    if history:
-                        msg = history[idx]
-                        # Push (timestamp, channel_index, message)
-                        heapq.heappush(
-                            min_heap,
-                            (
-                                -msg.created_at.timestamp(),
-                                len(min_heap),
-                                ch,
-                                history,
-                                idx,
-                            ),
-                        )
-
-                # 3. Extract human messages and non bot calls until we have enough
-                msgs = []
-                channel_indices = {
-                    ch: i for i, (ch, _, _) in enumerate(channel_histories)
-                }
-
-                while min_heap and len(msgs) < limit:
-                    # Get the most recent message
-                    _, _, ch, history, idx = heapq.heappop(min_heap)
-                    current_msg = history[idx]
-
-                    # Check if it's from a human (not a bot)
-                    if (
-                        not current_msg.author.bot
-                        and not current_msg.content.startswith(
-                            constants.DEFAULT_BOT_PREFIX
-                        )
+            # 1. Fetch initial messages from each channel across categories given
+            channel_histories = []
+            total_channels = 0
+            for ch, _, _ in entries:
+                try:
+                    history = []
+                    async for m in ch.history(
+                        limit=hydra_constants.HISTORY_FETCH_LIMIT
                     ):
-                        msgs.append(
-                            (
-                                current_msg.created_at,
-                                ch,
-                                current_msg.author,
-                                current_msg.content,
-                            )
-                        )
+                        history.append(m)
+                    total_channels += 1
+                    if history:
+                        channel_histories.append(
+                            (ch, history, 0)
+                        )  # (channel, messages, current_index)
+                except nextcord.HTTPException:
+                    # Skip channels we can't read
+                    continue
 
-                    # Refill the heap from the same channel
-                    next_idx = idx + 1
-                    if next_idx < len(history):
-                        next_msg = history[next_idx]
-                        heapq.heappush(
-                            min_heap,
-                            (
-                                -next_msg.created_at.timestamp(),
-                                channel_indices.get(ch, 0),
-                                ch,
-                                history,
-                                next_idx,
-                            ),
+            # 2. Initialize Min-Heap with the first message from each channel
+            min_heap = []
+            for ch, history, idx in channel_histories:
+                if history:
+                    msg = history[idx]
+                    # Push (timestamp, channel_index, message)
+                    heapq.heappush(
+                        min_heap,
+                        (
+                            -msg.created_at.timestamp(),
+                            len(min_heap),
+                            ch,
+                            history,
+                            idx,
+                        ),
+                    )
+
+            # 3. Extract human messages and non bot calls until we have enough
+            msgs = []
+            channel_indices = {ch: i for i, (ch, _, _) in enumerate(channel_histories)}
+
+            while min_heap and len(msgs) < limit:
+                # Get the most recent message
+                _, _, ch, history, idx = heapq.heappop(min_heap)
+                current_msg = history[idx]
+
+                # Check if it's from a human (not a bot)
+                if not current_msg.author.bot and not current_msg.content.startswith(
+                    constants.DEFAULT_BOT_PREFIX
+                ):
+                    msgs.append(
+                        (
+                            current_msg.created_at,
+                            ch,
+                            current_msg.author,
+                            current_msg.content,
                         )
-            except Exception as e:
-                embed.add_field(
-                    name="Failed",
-                    value=f"An error occurred while fetching messages. Error: {str(e)}",
-                    inline=False,
-                )
-                await discord_utils.send_message(ctx, embed)
-                continue
+                    )
+
+                # Refill the heap from the same channel
+                next_idx = idx + 1
+                if next_idx < len(history):
+                    next_msg = history[next_idx]
+                    heapq.heappush(
+                        min_heap,
+                        (
+                            -next_msg.created_at.timestamp(),
+                            channel_indices.get(ch, 0),
+                            ch,
+                            history,
+                            next_idx,
+                        ),
+                    )
 
             # aggregate
             channel_counts = Counter()
@@ -1600,7 +1566,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             overview_values = overview_sheet.overview_data
             _, col_idx = gspread.utils.a1_to_rowcol(sheet_tab_id_col + "1")
             sheet_tab_id = overview_values[row_to_find - 1][col_idx - 1]
-        except Exception:
+        except IndexError:
             embed = discord_utils.create_failure_embed(
                 f"Could not find the Sheet Tab ID for channel {ctx.channel.mention} in the Overview sheet."
             )
@@ -1634,7 +1600,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             )
             await discord_utils.send_message(ctx, channel_embed)
             return
-        except Exception as e:
+        except nextcord.HTTPException as e:
             channel_embed = discord_utils.create_failure_embed(
                 f"Could not move channel {ctx.channel.mention} to category `{main_category.name}`. Error: {str(e)}"
             )
@@ -1685,12 +1651,6 @@ class HydraCog(commands.Cog, name="Hydra"):
             await discord_utils.send_message(ctx, tab_embed)
         except gspread.exceptions.APIError as e:
             await sheet_utils.handle_gspread_error(ctx, e, tab_embed)
-            return
-        except Exception as e:
-            tab_embed = discord_utils.create_failure_embed(
-                f"Unknown error when moving tab: `{str(e)}`"
-            )
-            await discord_utils.send_message(ctx, tab_embed)
             return
 
     @command_predicates.is_trusted()

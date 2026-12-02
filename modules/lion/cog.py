@@ -176,12 +176,6 @@ class LionCog(commands.Cog, name="Lion"):
                 value="Could not find associated tab for puzzle in the tethered sheet.",
                 inline=False,
             )
-        except Exception as e:
-            embed.add_field(
-                name="Failed",
-                value=f"Unknown error: `{str(e)}`",
-                inline=False,
-            )
         await discord_utils.send_message(ctx, embed)
 
     @command_predicates.is_solver()
