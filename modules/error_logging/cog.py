@@ -1,7 +1,9 @@
 import asyncio
+import contextlib
 import os
 import sys
 
+import nextcord
 from nextcord.ext import commands
 
 from modules.error_logging import error_constants
@@ -54,35 +56,36 @@ class ErrorLogCog(commands.Cog):
         await ctx.send(f"```{last_n_lines}```")
 
 
+# Events whose first argument has the channel to tell, i.e., ctx or the message
+MESSAGE_EVENTS = {
+    "on_message",
+    "on_message_discarded",
+    "message",
+    "message_discarded",
+    "on_command_error",
+}
+
+
 async def on_error(event, *args, **kwargs):
-    """When an exception is raised, log it in err.log and bot log channel"""
+    """When an event handler raises, log the error. For a message, also tell its channel."""
     for argsx in args:
         print(f"Printing from on_error: {argsx}")
     _, error, _ = sys.exc_info()
-    embed = discord_utils.create_embed()
-    arg = ""
-    if len(args) > 0:
-        arg = args[0]
-    # error while handling message
-    if event in [
-        "message",
-        "on_message",
-        "message_discarded",
-        "on_message_discarded",
-        "on_command_error",
-    ]:
+    first_arg = args[0] if args else None
+    if event in MESSAGE_EVENTS:
         msg = "**Error while handling a message**"
-        user_error = ErrorHandler(arg, error, msg).handle_error()
-        if user_error:
-            embed.add_field(name="Error!", value=user_error, inline=False)
-    # other errors
     else:
         msg = f"An error occurred during an event and was not reported: {event}"
-        user_error = ErrorHandler(arg, error, msg).handle_error()
-        if user_error:
-            embed = discord_utils.create_embed()
-            embed.add_field(name="Error!", value=user_error, inline=False)
-    await args.channel.send(embed=embed)
+    user_error = ErrorHandler(first_arg, error, msg).handle_error()
+
+    channel = getattr(first_arg, "channel", None)
+    if event not in MESSAGE_EVENTS or not user_error or channel is None:
+        return
+    embed = discord_utils.create_embed()
+    embed.add_field(name="Error!", value=user_error, inline=False)
+    # The error is logged already, and the channel may not let us post
+    with contextlib.suppress(nextcord.HTTPException):
+        await channel.send(embed=embed)
 
 
 async def on_command_error(ctx: commands.Context, error):
