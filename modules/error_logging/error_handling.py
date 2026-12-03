@@ -1,7 +1,6 @@
 import sys
 import traceback
 
-from nextcord import logging
 from nextcord.ext.commands import errors
 
 from modules.error_logging import error_constants
@@ -23,25 +22,14 @@ class ErrorHandler:
 
         # Formats the error as traceback
         self.trace = traceback.format_exc()
-        traceback.print_exception(
-            type(self.error), self.error, self.error.__traceback__, file=sys.stderr
-        )
 
     def handle_error(self):
         """Log the error to the error log, and return the message for the user (None for no message)"""
-        error_details = self.trace if self.trace != "NoneType: None\n" else self.error
-        print("In handle_error")
-        logging.warning(error_details)
-        print(f"Printing from handle_error: {error_details}")
-
-        logging_utils.log_to_file(error_constants.ERROR_LOGFILE, error_details)
-
-        exceptions = "".join(
-            traceback.format_exception(
-                type(self.error), self.error, self.error.__traceback__
-            )
+        traceback.print_exception(
+            type(self.error), self.error, self.error.__traceback__, file=sys.stderr
         )
-        print(exceptions)
+        error_details = self.trace if self.trace != "NoneType: None\n" else self.error
+        logging_utils.log_to_file(error_constants.ERROR_LOGFILE, error_details)
 
         return self.__user_error_message()
 

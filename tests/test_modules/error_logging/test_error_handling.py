@@ -134,3 +134,16 @@ def test_command_not_found_stays_silent():
     assert (
         ErrorHandler(None, errors.CommandNotFound("nope"), None).handle_error() is None
     )
+
+
+def test_traceback_is_printed_once(capsys):
+    try:
+        raise RuntimeError("boom")
+    except RuntimeError as error:
+        handler = ErrorHandler(None, error, None)
+    assert capsys.readouterr() == ("", "")
+    handler.handle_error()
+    out, err = capsys.readouterr()
+    assert out == ""
+    assert err.count("Traceback (most recent call last)") == 1
+    assert err.count("RuntimeError: boom") == 1
