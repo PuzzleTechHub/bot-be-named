@@ -457,7 +457,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
             elif serv not in botguilds and serv != 0:
                 not_in_server.add(serv)
             else:
-                serverguild = list(filter(lambda x: x.id == serv, self.bot.guilds))[0]
+                serverguild = next(g for g in self.bot.guilds if g.id == serv)
                 # Don't delete server tethers
                 if chan != serv:
                     chan_cat_threads = serverguild.channels + serverguild.threads

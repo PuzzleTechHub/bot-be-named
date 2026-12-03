@@ -537,15 +537,8 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
             await discord_utils.send_message(ctx, embed)
             return
 
-        reactor_but_not_member = []
-        for name in reactors:
-            if name not in members:
-                reactor_but_not_member = reactor_but_not_member + [name]
-
-        member_but_not_reactor = []
-        for name in members:
-            if name not in reactors:
-                member_but_not_reactor = member_but_not_reactor + [name]
+        reactor_but_not_member = [name for name in reactors if name not in members]
+        member_but_not_reactor = [name for name in members if name not in reactors]
 
         all_reactor_but_not_member = (
             f"{' : '.join([user.mention for user in reactor_but_not_member])}"

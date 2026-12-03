@@ -491,7 +491,7 @@ async def sheetcreatetabgeneric(
     curr_sheet_link = None
     newsheet = None
 
-    tether_db_result, tether_type = await asyncio.to_thread(
+    tether_db_result, _tether_type = await asyncio.to_thread(
         findsheettether, curr_cat.id, curr_chan.id
     )
 
@@ -681,7 +681,7 @@ async def create_puzzle_channel_from_template(
         await discord_utils.send_message(ctx, embed)
         return None, None, None
 
-    tether_db_result, tether_type = await asyncio.to_thread(
+    tether_db_result, _tether_type = await asyncio.to_thread(
         findsheettether, ctx.channel.category.id, ctx.channel.id
     )
     if tether_db_result is None:
@@ -1022,7 +1022,7 @@ async def findchanidcell(
     except gspread.exceptions.APIError as e:
         await discord_utils.send_failure(
             ctx,
-            f"I'm unable to open the tethered sheet. Error: {str(e)}",
+            f"I'm unable to open the tethered sheet. Error: {e}",
         )
         return None
     except gspread.exceptions.SpreadsheetNotFound:
@@ -1266,7 +1266,7 @@ async def batch_create_puzzle_channels(
         embed = discord_utils.create_embed()
         embed.add_field(
             name="Failed",
-            value=f"Could not create sheets. Error: {str(e)}",
+            value=f"Could not create sheets. Error: {e}",
             inline=False,
         )
         await discord_utils.send_message(ctx, embed)
@@ -1414,7 +1414,7 @@ async def batch_create_puzzle_channels(
             embed = discord_utils.create_embed()
             embed.add_field(
                 name="Failed",
-                value=f"Error processing `{puzzle_name}`. Error: {str(e)}",
+                value=f"Error processing `{puzzle_name}`. Error: {e}",
                 inline=False,
             )
 
@@ -1433,7 +1433,7 @@ async def batch_create_puzzle_channels(
         embed = discord_utils.create_embed()
         embed.add_field(
             name="Failed",
-            value=f"Could not update sheets. Error: {str(e)}",
+            value=f"Could not update sheets. Error: {e}",
             inline=False,
         )
         await discord_utils.send_message(ctx, embed)

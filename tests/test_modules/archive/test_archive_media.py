@@ -87,7 +87,7 @@ def test_zip_without_biggest_media_html_only_when_nothing_fits(tmp_path):
     cog.compression = zipfile.ZIP_DEFLATED
     full_size = cog.zip_dir(out_dir, str(tmp_path / "full.zip"))
 
-    size, skipped, all_skipped = cog.zip_without_biggest_media(
+    _size, skipped, all_skipped = cog.zip_without_biggest_media(
         out_dir, str(tmp_path / "smaller.zip"), full_size, 20_000
     )
     assert all_skipped

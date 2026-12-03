@@ -571,7 +571,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
                 )
                 return
 
-        command_return, is_image, responses = database.CUSTOM_COMMANDS[guild_id][
+        command_return, _is_image, responses = database.CUSTOM_COMMANDS[guild_id][
             command_name
         ]
 

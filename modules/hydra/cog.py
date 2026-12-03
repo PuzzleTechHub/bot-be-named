@@ -54,7 +54,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         Usage: `~roundhydra "Round Name"` (sets round)
         """
         base = SheetCommandBase(ctx, self.gspread_client)
-        curr_sheet_link, overview_sheet, row_to_find = await base.get_sheet_context()
+        _curr_sheet_link, overview_sheet, row_to_find = await base.get_sheet_context()
 
         if overview_sheet is None:
             return
@@ -175,7 +175,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         notes = args[0] if args else None
 
         base = SheetCommandBase(ctx, self.gspread_client)
-        curr_sheet_link, overview_sheet, row_to_find = await base.get_sheet_context()
+        _curr_sheet_link, overview_sheet, row_to_find = await base.get_sheet_context()
 
         if overview_sheet is None:
             return
@@ -736,7 +736,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             except ValueError as e:
                 embed.add_field(
                     name="Failed",
-                    value=f"Error parsing line `{line}`... continuing parsing the rest.\nError: {str(e)}",
+                    value=f"Error parsing line `{line}`... continuing parsing the rest.\nError: {e}",
                     inline=False,
                 )
                 await discord_utils.send_message(ctx, embed)
@@ -1606,7 +1606,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             return
         except nextcord.HTTPException as e:
             channel_embed = discord_utils.create_failure_embed(
-                f"Could not move channel {ctx.channel.mention} to category `{main_category.name}`. Error: {str(e)}"
+                f"Could not move channel {ctx.channel.mention} to category `{main_category.name}`. Error: {e}"
             )
             await discord_utils.send_message(ctx, channel_embed)
             return

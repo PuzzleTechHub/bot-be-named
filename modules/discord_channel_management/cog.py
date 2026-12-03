@@ -205,7 +205,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
                     embed.insert_field_at(
                         0,
                         name="Failed",
-                        value=f"Could not move channel {chan.mention}: {str(e)}",
+                        value=f"Could not move channel {chan.mention}: {e}",
                         inline=False,
                     )
                     await discord_utils.send_message(ctx, embed)
@@ -1118,12 +1118,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
             )
             return
         # Either neither origRole nor targetRole are supplied, or both are. If XOR, that's a fail.
-        if (
-            origRole is not None
-            and targetRole is None
-            or origRole is None
-            and targetRole is not None
-        ):
+        if (origRole is None) != (targetRole is None):
             await discord_utils.send_failure(
                 ctx,
                 "Next time, please supply both `origRole` and `targetRole`, or neither.",
