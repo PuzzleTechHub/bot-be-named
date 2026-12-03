@@ -57,8 +57,7 @@ def is_tester():
                 if role_id in database.TESTERS[ctx.guild.id]:
                     return True
             return False
-        else:
-            return False
+        return False
 
     return commands.check(predicate)
 
@@ -73,8 +72,7 @@ def is_solver():
                 if role_id in database.SOLVERS[ctx.guild.id]:
                     return True
             return False
-        else:
-            return False
+        return False
 
     return commands.check(predicate)
 
@@ -89,8 +87,7 @@ def is_verified():
                 if role_id in database.VERIFIEDS[ctx.guild.id]:
                     return True
             return False
-        else:
-            return False
+        return False
 
     return commands.check(predicate)
 

@@ -159,10 +159,13 @@ class HydraCog(commands.Cog, name="Hydra"):
                     lines.append(
                         f"The current notes for {channel.mention} are not set."
                     )
-            for channel in failed:
-                lines.append(f"{channel.mention} - **Failed to load sheet!**")
-            for channel in missing:
-                lines.append(f"{channel.mention} is not on a tethered Overview sheet.")
+            lines.extend(
+                f"{channel.mention} - **Failed to load sheet!**" for channel in failed
+            )
+            lines.extend(
+                f"{channel.mention} is not on a tethered Overview sheet."
+                for channel in missing
+            )
 
             embed = discord_utils.create_embed()
             embed.add_field(name="Current Notes", value="\n".join(lines), inline=False)
@@ -1210,11 +1213,12 @@ class HydraCog(commands.Cog, name="Hydra"):
             total_channels = 0
             for ch, _, _ in entries:
                 try:
-                    history = []
-                    async for m in ch.history(
-                        limit=hydra_constants.HISTORY_FETCH_LIMIT
-                    ):
-                        history.append(m)
+                    history = [
+                        m
+                        async for m in ch.history(
+                            limit=hydra_constants.HISTORY_FETCH_LIMIT
+                        )
+                    ]
                     total_channels += 1
                     if history:
                         channel_histories.append(
@@ -1848,14 +1852,15 @@ class HydraCog(commands.Cog, name="Hydra"):
                     f"{sheet_text}: solves will now be posted to {channel.mention}."
                 )
 
-        for sheet_key in unopened_keys:
-            lines.append(
-                f"`{sheet_key}`: **Failed** - I can't find that sheet. Are you sure the link is a valid sheet with "
-                "permissions set to 'Anyone with the link can edit'?"
-            )
+        lines.extend(
+            f"`{sheet_key}`: **Failed** - I can't find that sheet. Are you sure the link is a valid sheet with "
+            "permissions set to 'Anyone with the link can edit'?"
+            for sheet_key in unopened_keys
+        )
 
-        for link in bad_links:
-            lines.append(f"`{link}`: **Failed** - invalid sheet link.")
+        lines.extend(
+            f"`{link}`: **Failed** - invalid sheet link." for link in bad_links
+        )
 
         embed = discord_utils.create_embed()
         embed.add_field(
@@ -1916,8 +1921,9 @@ class HydraCog(commands.Cog, name="Hydra"):
                     f"{sheet_text}: **Failed** - solves on this sheet aren't being posted to {channel.mention}."
                 )
 
-        for link in bad_links:
-            lines.append(f"`{link}`: **Failed** - invalid sheet link.")
+        lines.extend(
+            f"`{link}`: **Failed** - invalid sheet link." for link in bad_links
+        )
 
         embed = discord_utils.create_embed()
         embed.add_field(

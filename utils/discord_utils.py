@@ -659,7 +659,7 @@ async def find_category(
 
     # Since we have a lot of lookups, collect categories first
     # We do want to find the most specific category first, so we search unnormalized
-    cat_names = set(cat.name for cat in ctx.guild.categories)
+    cat_names = {cat.name for cat in ctx.guild.categories}
     candidates = (
         category_name,
         category_name.upper(),
@@ -1028,14 +1028,13 @@ async def movetoarchive_generic(ctx: commands.Context, archive_name: str):
             )
             await send_message(ctx, embed)
             return
-        else:
-            embed.add_field(
-                name="Failed",
-                value=f"There is no category named `{archive_name}`, so I cannot move {ctx.channel.mention}.",
-                inline=False,
-            )
-            await send_message(ctx, embed)
-            return
+        embed.add_field(
+            name="Failed",
+            value=f"There is no category named `{archive_name}`, so I cannot move {ctx.channel.mention}.",
+            inline=False,
+        )
+        await send_message(ctx, embed)
+        return
 
     if category_is_full(archive_category):
         embed.add_field(
@@ -1173,14 +1172,13 @@ async def category_move_to_archive(ctx: commands.Context, archive_name: str | No
             )
             await send_message(ctx, embed)
             return
-        else:
-            embed.add_field(
-                name="Failed",
-                value=f"There is no category named `{archive_name}`, so I cannot move {ctx.channel.mention}.",
-                inline=False,
-            )
-            await send_message(ctx, embed)
-            return
+        embed.add_field(
+            name="Failed",
+            value=f"There is no category named `{archive_name}`, so I cannot move {ctx.channel.mention}.",
+            inline=False,
+        )
+        await send_message(ctx, embed)
+        return
 
     # Use the highest-numbered archive (`X Archive 3` over `X Archive 2` over `X Archive`),
     # even if a lower one has room, so a hunt can start a new archive per round.

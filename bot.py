@@ -20,8 +20,7 @@ def get_prefix(client, message):
     # Check if in new server or DM
     if message.guild is not None and message.guild.id in database.PREFIXES:
         return database.PREFIXES[message.guild.id]
-    else:
-        return constants.DEFAULT_BOT_PREFIX
+    return constants.DEFAULT_BOT_PREFIX
 
 
 def main():

@@ -43,9 +43,8 @@ def format_utc_offset(timezone_dict):
                 + ("+" if timezone_dict["gmtOffset"] > 0 else "")
                 + f"{timezone_dict['gmtOffset']})"
             )
-        else:
-            return (
-                f"{timezone_dict['timezoneId']} ("
-                + ("+" if timezone_dict["dstOffset"] > 0 else "")
-                + f"{timezone_dict['dstOffset']})"
-            )
+        return (
+            f"{timezone_dict['timezoneId']} ("
+            + ("+" if timezone_dict["dstOffset"] > 0 else "")
+            + f"{timezone_dict['dstOffset']})"
+        )

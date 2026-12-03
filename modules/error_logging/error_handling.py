@@ -81,28 +81,29 @@ class ErrorHandler:
         )
 
     def __user_error_message(self) -> str | None:
-        if isinstance(self.error, errors.CommandNotFound):
-            return None  # ignore command not found
-        elif isinstance(self.error, errors.MissingRequiredArgument):
-            return f"Missing `{self.error.param.name}`."
-        elif isinstance(self.error, errors.TooManyArguments):
-            return "Too many arguments given."
-        elif isinstance(self.error, errors.BadArgument):
-            return f"Bad argument: {self.error}"
-        elif isinstance(self.error, errors.UserInputError):
-            # Other input mistakes
-            return str(self.error)
-        elif isinstance(self.error, errors.NoPrivateMessage):
-            return "That command cannot be used in DMs."
-        elif isinstance(self.error, errors.MissingPermissions):
-            return (
-                "You are missing the following permissions required to run the"
-                f" command: {', '.join(self.error.missing_permissions)}."
-            )
-        elif isinstance(self.error, errors.DisabledCommand):
-            return "That command is disabled or under maintenance."
-        elif isinstance(self.error, errors.CheckFailure):
-            return self.__permission_message()
+        match self.error:
+            case errors.CommandNotFound():
+                return None  # ignore command not found
+            case errors.MissingRequiredArgument(param=param):
+                return f"Missing `{param.name}`."
+            case errors.TooManyArguments():
+                return "Too many arguments given."
+            case errors.BadArgument():
+                return f"Bad argument: {self.error}"
+            case errors.UserInputError():
+                # Other input mistakes
+                return str(self.error)
+            case errors.NoPrivateMessage():
+                return "That command cannot be used in DMs."
+            case errors.MissingPermissions(missing_permissions=missing):
+                return (
+                    "You are missing the following permissions required to run the"
+                    f" command: {', '.join(missing)}."
+                )
+            case errors.DisabledCommand():
+                return "That command is disabled or under maintenance."
+            case errors.CheckFailure():
+                return self.__permission_message()
         name = self.__command_name()
         where = f" while running `{name}`" if name else ""
         # The details go to the error log (see ~errorlog), not the channel

@@ -70,8 +70,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
             channels_to_move.append(channel)
         # Only one arg given, "All". Move all channels in category
         elif len(args) == 1 and args[0] == "all":
-            for chan in ctx.channel.category.channels:
-                channels_to_move.append(chan)
+            channels_to_move.extend(ctx.channel.category.channels)
         # One or more args given. All processed as channels.
         else:
             # Process as N channels then add
@@ -361,15 +360,14 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
                 )
                 await discord_utils.send_message(ctx, embed)
                 return
-            else:
-                embed.add_field(
-                    name="ERROR: Cannot find category",
-                    value=f"Sorry, I cannot find the category for the channel {ctx.channel.mention}. "
-                    f"Are you sure you are in a category?",
-                    inline=False,
-                )
-                await discord_utils.send_message(ctx, embed)
-                return
+            embed.add_field(
+                name="ERROR: Cannot find category",
+                value=f"Sorry, I cannot find the category for the channel {ctx.channel.mention}. "
+                f"Are you sure you are in a category?",
+                inline=False,
+            )
+            await discord_utils.send_message(ctx, embed)
+            return
 
         # Category channel limit
         if discord_utils.category_is_full(category):
@@ -377,14 +375,14 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
                 ctx,
                 f"Category `{category.name}` is already full, max limit is 50 channels.",
             )
-            return None
+            return
         # Server channel limit
         if discord_utils.server_is_full(category.guild):
             await discord_utils.send_failure(
                 ctx,
                 f"Guild `{category.guild.name}` is completely full! Max limit is 500 channels/categories/... Please contact a mod for help.",
             )
-            return None
+            return
 
         channel = await discord_utils.createchannelgeneric(ctx.guild, category, name)
         # Send status (success or fail)
@@ -526,8 +524,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
                         f"Role/User `{origRoleorUser}` does not exist. Please use @ to tag them.",
                     )
                     return
-                else:
-                    origRoleorUser = origRole
+                origRoleorUser = origRole
             else:
                 origRoleorUser = origUser
 

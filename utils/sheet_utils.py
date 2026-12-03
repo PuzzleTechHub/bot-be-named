@@ -185,7 +185,7 @@ async def sheetcrabgeneric(
 
     # Error, already being handled at the generic function
     if not curr_sheet_link or newsheet is None:
-        return
+        return None
 
     # This link is customized for the newly made tab
     final_sheet_link = curr_sheet_link + "/edit#gid=" + str(newsheet.id)
@@ -409,8 +409,7 @@ def get_sheet_from_key_or_link(
     """Takes in a string, which could be a google sheet key or URL"""
     # Assume the str is a URL
     try:
-        sheet = gspread_client.open_by_url(sheet_key_or_link)
-        return sheet
+        return gspread_client.open_by_url(sheet_key_or_link)
     except (
         gspread.exceptions.APIError,
         gspread.exceptions.SpreadsheetNotFound,
@@ -422,8 +421,7 @@ def get_sheet_from_key_or_link(
         pass
     # Assume the str is a sheet key
     try:
-        sheet = gspread_client.open_by_key(sheet_key_or_link)
-        return sheet
+        return gspread_client.open_by_key(sheet_key_or_link)
     # Entity Not Found
     except (
         gspread.exceptions.APIError,
@@ -1256,14 +1254,13 @@ async def batch_create_puzzle_channels(
                 f"One or more sheets already exist with the given names. Error: {error_message}",
             )
             return []
-        elif is_permission_denied(e):
+        if is_permission_denied(e):
             await discord_utils.send_failure(
                 ctx,
                 "Could not duplicate tabs. Is the permission set to 'Anyone with link can edit'?",
             )
             return []
-        else:
-            raise
+        raise
     except Exception as e:  # noqa: BLE001 - the channels exist, so say which step failed
         logging_utils.log_caught_error(e, "creating puzzle tabs")
         embed = discord_utils.create_embed()
@@ -1454,8 +1451,7 @@ async def batch_create_puzzle_channels(
             results.append((None, None, None, puzzle_name))
 
     # Add skipped puzzles to results
-    for puzzle_name in skipped_puzzles:
-        results.append((None, None, None, puzzle_name))
+    results.extend((None, None, None, puzzle_name) for puzzle_name in skipped_puzzles)
 
     return results
 

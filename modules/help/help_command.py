@@ -193,8 +193,10 @@ class HelpMenu(paging_utils.PageView):
         )
 
         options = [nextcord.SelectOption(label="Overview", value="Overview")]
-        for name in dict.fromkeys(name for name, _ in pages if name is not None):
-            options.append(nextcord.SelectOption(label=name[:100], value=name[:100]))
+        options.extend(
+            nextcord.SelectOption(label=name[:100], value=name[:100])
+            for name in dict.fromkeys(name for name, _ in pages if name is not None)
+        )
         # Discord needs a dropdown with a custom_id, so make a random one for it
         self.module_select = nextcord.ui.StringSelect(
             custom_id=os.urandom(16).hex(),
@@ -333,8 +335,9 @@ class HelpCommand(commands.MinimalHelpCommand):
             (cog for cog in mapping if cog is not None),
             key=lambda cog: cog.qualified_name,
         ):
-            for embed in await self.cog_help_embeds(cog):
-                pages.append((cog.qualified_name, embed))
+            pages.extend(
+                (cog.qualified_name, embed) for embed in await self.cog_help_embeds(cog)
+            )
         return pages
 
     def permission_pages(self) -> list:

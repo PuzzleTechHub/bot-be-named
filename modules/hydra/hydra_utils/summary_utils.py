@@ -72,11 +72,13 @@ async def get_roles_channels(gspread_client, ctx: commands.Context, role, catego
     (~mtahydra) aren't."""
     channels = []
     for category in categories:
-        for channel in await discord_utils.get_category_channels(
-            category, include_archived=True
-        ):
-            if _role_can_view(channel, role):
-                channels.append(channel)
+        channels.extend(
+            channel
+            for channel in await discord_utils.get_category_channels(
+                category, include_archived=True
+            )
+            if _role_can_view(channel, role)
+        )
     found, failed, _ = await find_channel_rows(gspread_client, ctx, channels)
     found = [
         (channel, rownum, overview_values)

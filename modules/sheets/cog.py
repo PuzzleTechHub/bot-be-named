@@ -451,7 +451,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         for x in listresults:
             serv = x.server_id
             chan = x.channel_or_cat_id
-            botguilds = list(map(lambda x: x.id, self.bot.guilds))
+            botguilds = [guild.id for guild in self.bot.guilds]
             if serv == 0:
                 pass
             elif serv not in botguilds and serv != 0:
@@ -461,7 +461,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
                 # Don't delete server tethers
                 if chan != serv:
                     chan_cat_threads = serverguild.channels + serverguild.threads
-                    chan_cat_threads_id = list(map(lambda x: x.id, chan_cat_threads))
+                    chan_cat_threads_id = [x.id for x in chan_cat_threads]
                     # All channels and threads currently active in the server, aka the bot can find it
                     if chan not in chan_cat_threads_id:
                         to_delete.append((serv, chan))

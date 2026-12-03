@@ -196,7 +196,7 @@ async def status_channel(ctx: commands.Context, status_prefix):
             ctx,
             f"Unable to prepend `{status_prefix}` to {ctx.channel.mention}. Do I have the `manage_channels` permissions?",
         )
-        return
+        return None
     if renamed and renamed.replaced:
         return None  # A later rename replaced this one and reports it
     if renamed:

@@ -344,8 +344,7 @@ class DiscordCog(commands.Cog, name="Discord"):
                 "Command `~listreacts` can only be called as a reply to another message.",
             )
             return
-        else:
-            message = await ctx.fetch_message(ctx.message.reference.message_id)
+        message = await ctx.fetch_message(ctx.message.reference.message_id)
 
         embed_message = ""
         for reaction in message.reactions:

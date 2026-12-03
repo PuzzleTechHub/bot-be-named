@@ -4,13 +4,16 @@ target-version = "py312"
 [tool.ruff.lint]
 # The rule set ruff used before 0.17, plus pyupgrade (UP: list[int], X | None, ...),
 # RUF013 (a "= None" default needs "| None" in its type hint), import sorting (I),
-# flake8-bugbear (B), blocking calls in async code (ASYNC) and RET503 (a function that
-# returns a value on some paths must say what it returns on the rest), and flake8-simplify
-# (SIM) without SIM300: it reads ALL_CAPS module dicts the tests change, like
+# flake8-bugbear (B), blocking calls in async code (ASYNC), flake8-return (RET: no else
+# after a return, no variable assigned only to be returned, and a function that returns a
+# value on some paths must say what it returns on the rest), and flake8-simplify (SIM)
+# without SIM300: it reads ALL_CAPS module dicts the tests change, like
 # database.CHANNEL_MIRRORS, as constants and asks for `assert {...} == x`.
 # BLE001, S110 and S112 flag `except Exception`, which hides bugs from the error log;
 # the few places that must carry on after any error say why in a `noqa` comment.
-select = ["E4", "E7", "E9", "F", "UP", "RUF013", "I", "B", "ASYNC", "RET503", "SIM", "BLE001", "S110", "S112"]
+# C4 asks for comprehensions instead of list(map(...)), set(...) or dict(), and PERF for
+# extend() or a comprehension instead of append() in a loop.
+select = ["E4", "E7", "E9", "F", "UP", "RUF013", "I", "B", "ASYNC", "RET", "SIM", "BLE001", "S110", "S112", "C4", "PERF"]
 ignore = ["SIM300"]
 
 [tool.pytest.ini_options]
