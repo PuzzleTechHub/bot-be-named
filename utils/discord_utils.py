@@ -185,26 +185,6 @@ async def createforumthreadgeneric(
     return new_thread
 
 
-async def createvoicechannelgeneric(
-    guild: nextcord.Guild, category: nextcord.CategoryChannel, name: str
-) -> nextcord.TextChannel:
-    """Command to create channel in same category with given name
-    Arguments:
-        - guild (nextcord.Guild): the guild the channel is being created in
-        - category (nextcord.CategoryChannel): the category the channel is being created in
-        - name (str): the name for the channel
-    Returns:
-        - channel (nextcord.TextChannel): The created channel, or none if the bot does not have sufficient perms.
-    """
-    try:
-        # create channel
-        channel = await guild.create_voice_channel(name, category=category)
-    except nextcord.Forbidden:
-        return None
-
-    return channel
-
-
 ##########
 # EMBEDS #
 ##########

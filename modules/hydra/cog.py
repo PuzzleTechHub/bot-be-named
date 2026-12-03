@@ -891,21 +891,20 @@ class HydraCog(commands.Cog, name="Hydra"):
             f"- Delete the Discord channel\n"
             f"- Delete the tab from the Google Sheet\n"
             f"- Remove the entry from the Overview sheet\n\n"
-            f"React with ✅ to confirm or ❌ to cancel.",
+            f"React with {hydra_constants.CONFIRM_EMOJI} to confirm or "
+            f"{hydra_constants.CANCEL_EMOJI} to cancel.",
         )
 
-        confirm_emoji = "✅"
-        cancel_emoji = "❌"
-
         confirm_message = (await discord_utils.send_message(ctx, confirm_embed))[0]
-        await confirm_message.add_reaction(confirm_emoji)
-        await confirm_message.add_reaction(cancel_emoji)
+        await confirm_message.add_reaction(hydra_constants.CONFIRM_EMOJI)
+        await confirm_message.add_reaction(hydra_constants.CANCEL_EMOJI)
 
         def check_correct_react(reaction, user):
             return (
                 user == ctx.author
                 and reaction.message.id == confirm_message.id
-                and str(reaction.emoji) in ("✅", "❌")
+                and str(reaction.emoji)
+                in (hydra_constants.CONFIRM_EMOJI, hydra_constants.CANCEL_EMOJI)
             )
 
         try:
@@ -926,7 +925,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             return
 
         # If the user reacted with the cancel emoji, abort immediately.
-        if str(reaction.emoji) == "❌":
+        if str(reaction.emoji) == hydra_constants.CANCEL_EMOJI:
             cancel_embed = discord_utils.create_embed()
             cancel_embed.add_field(
                 name="Aborted!",
