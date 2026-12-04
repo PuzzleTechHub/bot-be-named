@@ -50,7 +50,7 @@ class MiscCog(commands.Cog, name="Misc"):
 
         await ctx.message.add_reaction(emoji.emojize(":check_mark_button:"))
 
-    @commands.command(name="emoji")
+    @commands.command(name="emoji", aliases=["react"])
     async def emoji(self, ctx: commands.Context, *args):
         """Finds the custom emoji mentioned and uses it.
         This command works for normal as well as animated emojis, as long as the bot is in one server with that emoji.
