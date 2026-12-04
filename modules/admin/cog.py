@@ -4,7 +4,7 @@ from nextcord.ext import commands
 import constants
 import database
 from database import models
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, embed_utils
 
 """
 Admin module. Bundle of commands related to Bot management and permission categories,
@@ -45,7 +45,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Usage: `~addperm Verified @VerifiedRoleName`
         Usage: `~addperm Trusted @everyone`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if role_permissions not in database.VERIFIED_CATEGORIES:
             await discord_utils.send_failure(
@@ -59,7 +59,7 @@ class AdminCog(commands.Cog, name="Admin"):
 
         # Ensure role exists
         if role_to_assign is None:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Error!",
                 value=f"I couldn't find role {role_or_rolename}",
@@ -105,7 +105,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Admin or Bot Owner only.
         Usage: `~listperm Verified`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if role_permissions not in database.VERIFIED_CATEGORIES:
             await discord_utils.send_failure(
@@ -151,7 +151,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Usage: `~removeperm Verified @VerifiedRoleName`
         Usage: `~removeperm Trusted @everyone`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if role_permissions not in database.VERIFIED_CATEGORIES:
             await discord_utils.send_failure(
@@ -206,7 +206,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Bot Owner only.
         Usage: `~commonmemberguilds "Guild1" "Guild2"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         guild_1_guild = await discord_utils.find_guild(ctx, guild_1)
 
@@ -276,7 +276,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Bot Owner only.
         Usage: `~guildowner "Guild1"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         guild = await discord_utils.find_guild(ctx, guild_name)
 
@@ -306,7 +306,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Bot Owner only.
         Usage: `~lsguilds`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         guilds = ctx.bot.guilds
         guilds = sorted(guilds, key=lambda guild: guild.name)
@@ -341,7 +341,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Bot Owner only.
         Usage: `~quitguild "Guildname"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         guild = await discord_utils.find_guild(ctx, guild_name)
 
@@ -377,7 +377,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Admin or Bot Owner only.
         Usage: `~setprefix !`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         database.set_prefix(ctx.guild.id, prefix)
         embed.add_field(
@@ -402,7 +402,7 @@ class AdminCog(commands.Cog, name="Admin"):
         Permission Category : Admin or Bot Owner only.
         Usage: `~reloaddatabasecache`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         guild_id = ctx.guild.id
 
         # Read from the database first

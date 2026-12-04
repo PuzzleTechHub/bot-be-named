@@ -7,7 +7,7 @@ from nextcord.ext import commands
 
 import database
 from modules.hydra import constants as hydra_constants
-from utils import discord_utils, sheet_utils, sheets_constants
+from utils import discord_utils, embed_utils, sheet_utils, sheets_constants
 
 """Helper utilities for `~catsummaryhydra` and `~watchcategoryhydra`"""
 
@@ -23,7 +23,7 @@ async def get_matched_roles(ctx: commands.Context) -> list[nextcord.Role]:
     caller does not have the required perms."""
     allowed = get_allowed_roles(ctx.guild, ctx.channel.id)
     if not allowed:
-        embed = discord_utils.create_failure_embed(
+        embed = embed_utils.create_failure_embed(
             "Summaries aren't set up in this channel. "
             "Ask an admin to run `~summaryallowhydra @role #channel`."
         )
@@ -32,7 +32,7 @@ async def get_matched_roles(ctx: commands.Context) -> list[nextcord.Role]:
 
     matched = [role for role in allowed if role in ctx.author.roles]
     if not matched:
-        embed = discord_utils.create_failure_embed("You need a role allowed here.")
+        embed = embed_utils.create_failure_embed("You need a role allowed here.")
         await discord_utils.send_message(ctx, embed)
     return matched
 

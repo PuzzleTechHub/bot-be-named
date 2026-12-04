@@ -5,7 +5,7 @@ import nextcord
 from emoji import EMOJI_DATA, emojize
 from nextcord.ext import commands
 
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, embed_utils
 
 """
 Misc module. A collection of Misc useful/fun commands. Also everything not in any other module.
@@ -66,7 +66,7 @@ class MiscCog(commands.Cog, name="Misc"):
         Usage: `~emoji :an_emoji: sunglasses`
         """
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if not args:
             await discord_utils.send_failure(
@@ -216,7 +216,7 @@ class MiscCog(commands.Cog, name="Misc"):
 
         Usage: `~about`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         owner_mention = discord_utils.bot_owner_mention()
         embed.add_field(
@@ -231,7 +231,7 @@ class MiscCog(commands.Cog, name="Misc"):
         )
         await discord_utils.send_message(ctx, embed)
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Start Solving!",
             value=f"To start solving with BBN, follow these steps!\n"
@@ -247,7 +247,7 @@ class MiscCog(commands.Cog, name="Misc"):
         )
         await discord_utils.send_message(ctx, embed)
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Need Help?",
             value=f"When in doubt, use `{ctx.prefix}help commandname` to get more info about a specific command!\n\n"
@@ -264,7 +264,7 @@ class MiscCog(commands.Cog, name="Misc"):
 
         Usage: `~info`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         embed.add_field(
             name="Helpful commands!",
@@ -280,7 +280,7 @@ class MiscCog(commands.Cog, name="Misc"):
         )
         await discord_utils.send_message(ctx, embed)
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Permissions!",
             value=f"I have a simple permission system to manage who can use what commands. Most commands are restricted to certain permissions. "
@@ -295,7 +295,7 @@ class MiscCog(commands.Cog, name="Misc"):
         )
         await discord_utils.send_message(ctx, embed)
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Assigning them!",
             value=f"- Use `{ctx.prefix}addperm level role` to add a permission to a role. Keep in mind only server admins or owners can use this command.\n"
@@ -320,10 +320,10 @@ class MiscCog(commands.Cog, name="Misc"):
         Usage: `~botsay channelname Message`
         Usage: `~botsay #channelmention Longer Message`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if len(args) < 1:
-            embed = discord_utils.create_no_argument_embed("Message")
+            embed = embed_utils.create_no_argument_embed("Message")
             await discord_utils.send_message(ctx, embed)
             return
 
@@ -363,10 +363,10 @@ class MiscCog(commands.Cog, name="Misc"):
         Usage: `~botsayembed channelname Message`
         Usage: `~botsayembed #channelmention Longer Message`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if len(args) < 1:
-            embed = discord_utils.create_no_argument_embed("Message")
+            embed = embed_utils.create_no_argument_embed("Message")
             await discord_utils.send_message(ctx, embed)
             return
 
@@ -381,7 +381,7 @@ class MiscCog(commands.Cog, name="Misc"):
             return
 
         try:
-            sent_embed = discord_utils.create_embed()
+            sent_embed = embed_utils.create_embed()
             sent_embed.description = message
             await channel.send(embed=sent_embed)
         except nextcord.Forbidden:

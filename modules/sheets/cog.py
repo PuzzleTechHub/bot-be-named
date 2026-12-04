@@ -16,6 +16,7 @@ import database
 from utils import (
     command_predicates,
     discord_utils,
+    embed_utils,
     google_utils,
     logging_utils,
     sheet_utils,
@@ -79,7 +80,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         Permission Category : Solver Roles only.
         Usage: `~tether SheetLink`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if ctx.channel.category is None:
             await discord_utils.send_failure(
@@ -139,7 +140,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         Permission Category : Solver Roles only.
         Usage: `~chantether SheetLink`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         proposed_sheet = await asyncio.to_thread(
             sheet_utils.addsheettethergeneric,
@@ -186,7 +187,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         Permission Category : Solver Roles only.
         Usage: `~removetether`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         curr_cat = ctx.message.channel.category
         curr_chan = ctx.message.channel
@@ -260,7 +261,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         Permission Category : Admin or Bot Owner only.
         Usage: `~prunetethers`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         to_delete = await self.prune_tethers()
 
@@ -282,7 +283,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         Permission Category : Solver Roles only.
         Usage: `~showtether`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         curr_cat = ctx.message.channel.category
         curr_chan = ctx.message.channel
@@ -393,7 +394,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
             return request.execute()
 
         # The export can take a while for big sheets, so say it has started
-        progress_embed = discord_utils.create_embed()
+        progress_embed = embed_utils.create_embed()
         progress_embed.add_field(
             name="Download in Progress",
             value=f"Downloading **{sheet.title}**. Please wait...",
@@ -436,7 +437,7 @@ class SheetsCog(commands.Cog, name="Sheets"):
         async with self.lock:
             await asyncio.to_thread(save_sheet)
             await ctx.send(
-                embed=discord_utils.create_success_embed(DOWNLOAD_NOTE),
+                embed=embed_utils.create_success_embed(DOWNLOAD_NOTE),
                 file=nextcord.File(
                     DOWNLOAD_PATH, filename=download_filename(sheet.title)
                 ),

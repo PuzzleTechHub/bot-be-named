@@ -5,7 +5,7 @@ import nextcord
 from nextcord.ext import commands
 
 import database
-from utils import command_predicates, discord_utils, paging_utils
+from utils import command_predicates, embed_utils, paging_utils
 
 # Commands shown on each page of a module's help.
 COMMANDS_PER_PAGE = 10
@@ -259,7 +259,7 @@ class HelpCommand(commands.MinimalHelpCommand):
         """Override to send custom command info as embed"""
         if error.startswith("__CUSTOM_COMMAND__"):
             command_name = error.replace("__CUSTOM_COMMAND__", "")
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="That's a custom command!",
                 value=f'The command "{command_name}" is a custom command created for this server!\n\n'
@@ -270,7 +270,7 @@ class HelpCommand(commands.MinimalHelpCommand):
             await self.get_destination().send(embed=embed)
         else:
             # Send regular error message
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.description = error
             await self.get_destination().send(embed=embed)
 
@@ -278,7 +278,7 @@ class HelpCommand(commands.MinimalHelpCommand):
         """The overview page with every module and what it is for. The commands are on each
         module's own page."""
         prefix = self.context.clean_prefix
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.title = "Bot Commands"
         embed.set_author(
             name=self.context.bot.user.name,
@@ -311,7 +311,7 @@ class HelpCommand(commands.MinimalHelpCommand):
         ]
         embeds = []
         for number, chunk in enumerate(chunks, start=1):
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.title = f"{cog.qualified_name} Commands"
             if len(chunks) > 1:
                 embed.title += f" ({number}/{len(chunks)})"
@@ -363,7 +363,7 @@ class HelpCommand(commands.MinimalHelpCommand):
             ),
         )
 
-        overview = discord_utils.create_embed()
+        overview = embed_utils.create_embed()
         overview.title = "Commands by Permission"
         overview.description = (
             "Who can use which command. Server admins give a role a category with "
@@ -382,7 +382,7 @@ class HelpCommand(commands.MinimalHelpCommand):
                 value=f"{who + ' ' if who else ''}{count} command{'s' * (count != 1)}.",
                 inline=False,
             )
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.title = f"{title} Commands"
             embed.description = who
             for module in sorted(modules):
@@ -426,7 +426,7 @@ class HelpCommand(commands.MinimalHelpCommand):
             if name == cog.qualified_name:
                 await self.send_menu(pages, start=index)
                 return
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.title = f"{cog.qualified_name} Commands"
         embed.description = "You can't use any of the commands in this module here."
         await self.get_destination().send(embed=embed)
@@ -434,7 +434,7 @@ class HelpCommand(commands.MinimalHelpCommand):
     async def send_group_help(self, group: commands.Group):
         """implements group help page and command help page"""
         prefix = self.context.clean_prefix
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.title = f"{prefix}{group.qualified_name}"
         embed.description = description_text(group)
 

@@ -8,7 +8,7 @@ from nextcord.ext import commands
 
 from modules.error_logging import error_constants
 from modules.error_logging.error_handling import ErrorHandler
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, embed_utils
 
 """
 Error logging module.
@@ -35,7 +35,7 @@ class ErrorLogCog(commands.Cog):
         Usage: `~errorlog`
         """
         if not await asyncio.to_thread(os.path.exists, error_constants.ERROR_LOGFILE):
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Error!",
                 value="Is this an error? Is it a blessing in disguise? I don't know, but there have been "
@@ -81,7 +81,7 @@ async def on_error(event, *args, **kwargs):
     channel = getattr(first_arg, "channel", None)
     if event not in MESSAGE_EVENTS or not user_error or channel is None:
         return
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     embed.add_field(name="Error!", value=user_error, inline=False)
     # The error is logged already, and the channel may not let us post
     with contextlib.suppress(nextcord.HTTPException):
@@ -94,7 +94,7 @@ async def on_command_error(ctx: commands.Context, error):
     handler = ErrorHandler(ctx.message, error, details, ctx)
     user_error = handler.handle_error()
     if user_error:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(name="Error!", value=user_error, inline=False)
         handler.add_details(embed)
         await discord_utils.send_message(ctx, embed)

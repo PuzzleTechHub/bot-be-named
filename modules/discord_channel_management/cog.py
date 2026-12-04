@@ -6,6 +6,7 @@ from nextcord.ext import commands
 from utils import (
     command_predicates,
     discord_utils,
+    embed_utils,
     sheet_utils,
     sheets_constants,
     solved_utils,
@@ -49,7 +50,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~movechannel "CatA" #chan1 "chan2" "chan3"` (Moves all listed channels to CatA. Note - This does not move current channel unless listed)
         Usage: `~movechannel "CatA" all` (Moves all channels in current category to CatA.)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # get current channel
         channel = ctx.channel
@@ -116,7 +117,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         # Notify user of channels already in category
         if len(channels_already_in_category) > 0:
             unique_already_in_category = list(set(channels_already_in_category))
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Channels already in category!",
                 value=f"The following channels are already in category `{new_category.name}` and will not be moved:\n"
@@ -130,7 +131,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         max_capacity = 50
         available_capacity = max_capacity - initial_channel_count
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # Check if category is already full
         if available_capacity == 0:
@@ -245,7 +246,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~renamechannel newname` (Renames current channel)
         Usage: `~renamechan #old-chan newname`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if chan_b == "":
             old_channel_name = ctx.channel.name
@@ -301,7 +302,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Permission Category : Verified Roles only.
         Usage: `~createthread new-thread-name`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if await discord_utils.is_thread(ctx, ctx.channel):
             await discord_utils.send_failure(
@@ -344,7 +345,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~createchannel new-channel-name` (creates new-channel-name in the category it's called from)
         Usage: `~createchannel new-channel-name "Category Name"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         category = ctx.channel.category if category_arg == "" else category_arg
 
@@ -426,7 +427,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~addroletochan RoleName #channel-name`
         Usage: `~addroletochan RoleName channel-name`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         role_to_add = await discord_utils.find_role(ctx, role)
         if role_to_add is None:
@@ -496,7 +497,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~clonechannel new-channel-name` (Clones current channel)
         Usage: `~clonechannel #chan1 chan2 @roleA @userB` (clones then syncs permission of A in chan1 with B in chan2)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if chan_b == "":
             old_channel_name = ctx.channel
@@ -659,7 +660,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~shiftchan "chana" top` (Shifts ChanA to top of category)
         Usage: `~shiftchan 0` (Shifts the current channel to top of category)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         pos_to_shift_to = -1
         chan_to_shift = None
@@ -742,7 +743,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Permission Category : Verified Roles only.
         Usage: `~renamevc "VC-Name"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         voice_chan_list = ctx.guild.voice_channels
         calling_user = ctx.author
@@ -796,7 +797,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~categorysort` (Sorts the current category)
         Usage: `~categorysort "Cat A"` (Sorts the given category)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         category_to_sort_name = ctx.channel.category if cat_name == "" else cat_name
 
@@ -898,7 +899,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~renamecat newname` (Changes current category name to newname)
         Usage: `~renamecat "CatA" CatB` (Changes CatA name to CatB)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if cat_b_name == "":
             old_category_name = ctx.channel.category.name
@@ -944,7 +945,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~synccat` (Syncs current category)
         Usage: `~synccat "CatA"` (Syncs given category)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         category_to_sync_name = ctx.channel.category if cat_name == "" else cat_name
 
@@ -957,7 +958,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
             )
             return
 
-        start_embed = discord_utils.create_embed()
+        start_embed = embed_utils.create_embed()
         start_embed.add_field(
             name="Sync Started",
             value=f"Your syncing of category `{category.name}`"
@@ -1008,7 +1009,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~shiftcat "Category A" 0` (Shifts Cat A to the top)
         Usage: `~shiftcat top` (Shifts the current category to the top)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         pos_to_shift_to = -1
         cat_to_shift_name = None
@@ -1106,7 +1107,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~clonecategory "Category A" "Category B"` (Clones Cat A as Cat B)
         Usage: `~clonecategory "Category A" "Category B" @RoleC @RoleD` (Clones Cat A as Cat B. Takes RoleC permission on Cat A, and replicates it with RoleD and Cat B)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # Input parsing I guess
         # First, make sure origCat exists
@@ -1220,7 +1221,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Usage: `~listcat` (List all the categories in the server)
         Usage: `~listcat "Cat A"` (List all the channels in the given category)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if cat_name == "":
             # Return all category names in the server
@@ -1270,7 +1271,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
         Permission Category : Admin only.
         Usage: `~deletecat "Cat A"` (Deletes Cat A and all its channels, after you confirm)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if cat_name == "":
             await discord_utils.send_failure(
@@ -1320,7 +1321,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
                 and user == ctx.author
             )
 
-        final_embed = discord_utils.create_embed()
+        final_embed = embed_utils.create_embed()
 
         try:
             react, _ = await self.bot.wait_for(
@@ -1493,7 +1494,7 @@ class DiscordChannelManagementCog(commands.Cog, name="Discord Channel Management
             return
         await discord_utils.send_message(
             ctx,
-            discord_utils.create_success_embed(
+            embed_utils.create_success_embed(
                 f"Moved channel {ctx.channel.mention} to category `{main_category.name}`."
             ),
         )

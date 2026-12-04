@@ -5,7 +5,7 @@ import nextcord
 from nextcord.ext import commands
 
 import database
-from utils import command_predicates, discord_utils, logging_utils
+from utils import command_predicates, discord_utils, embed_utils, logging_utils
 
 """
 Channel Mirror module. Copies messages heard from one channel and puts them in another.
@@ -58,7 +58,7 @@ class ChannelMirrorCog(commands.Cog, name="Channel Mirror"):
         if not target_ids:
             return
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.description = message.content
         embed.set_author(
             name=message.author.display_name, icon_url=message.author.display_avatar.url
@@ -121,7 +121,7 @@ class ChannelMirrorCog(commands.Cog, name="Channel Mirror"):
         Usage: `~mirrorchan #mod-mails` (copies #mod-mails into the current channel)
         Usage: `~mirrorchan #mod-mails #vets-chat` (copies #mod-mails into #vets-chat)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if ctx.guild is None:
             await discord_utils.send_failure(
@@ -176,7 +176,7 @@ class ChannelMirrorCog(commands.Cog, name="Channel Mirror"):
         Usage: `~unmirrorchan #mod-mails` (stops mirroring #mod-mails into current channel)
         Usage: `~unmirrorchan #mod-mails #vets-chat` (stops mirroring #mod-mails into #vets-chat)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if target is None:
             if not isinstance(ctx.channel, nextcord.TextChannel):
@@ -225,7 +225,7 @@ class ChannelMirrorCog(commands.Cog, name="Channel Mirror"):
             for row in database.get_server_channel_mirrors(ctx.guild.id)
         ]
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         if lines:
             embed.add_field(
                 name="Channel mirrors", value="\n".join(lines), inline=False

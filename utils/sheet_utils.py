@@ -9,7 +9,13 @@ from gspread.worksheet import Worksheet
 from nextcord.ext import commands
 
 import database
-from utils import batch_update_utils, discord_utils, logging_utils, sheets_constants
+from utils import (
+    batch_update_utils,
+    discord_utils,
+    embed_utils,
+    logging_utils,
+    sheets_constants,
+)
 
 """
 Sheets utils. Useful for any commands that require Google Sheets.
@@ -27,7 +33,7 @@ async def handle_gspread_error(
 ):
     """Centralized handler for gspread API errors."""
     if embed is None:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
     error_status = e.error.get("status")
     error_message = e.error.get("message", "")
@@ -151,7 +157,7 @@ async def tether_template_sheet(
         )
         return
 
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     embed.add_field(
         name="Success",
         value=f"The category **{ctx.channel.category.name}** is now tethered to the "
@@ -168,7 +174,7 @@ async def sheetcrabgeneric(
     is_meta: bool,
     to_pin: str = "",
 ):
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
 
     curr_chan = ctx.message.channel
     curr_cat = ctx.message.channel.category
@@ -219,7 +225,7 @@ async def chancrabgeneric(
     is_meta: bool,
     text_to_pin: str = "",
 ):
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     tab_name = chan_name.replace("#", "").replace("-", " ")
 
     # Cannot make a new channel if the category is full``
@@ -286,7 +292,7 @@ async def chancrabgeneric(
         await discord_utils.send_message(ctx, embed)
         return None, None, None
 
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
 
     # get spreadsheet title for nicer embed
 
@@ -315,7 +321,7 @@ async def chancrabgeneric(
         await new_chan.send(embed=embed_or_none)
 
     if text_to_pin != "":
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.description = text_to_pin
         msg = await new_chan.send(embed=embed)
         # Pin message in the new channel
@@ -330,7 +336,7 @@ async def chancrabgeneric(
     if chan_type == "chan":
         await new_chan.edit(topic=f"Tab Link - {final_sheet_link}")
 
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     embed.add_field(
         name="Success",
         value=f"Channel `{chan_name}` created as {new_chan.mention}, posts pinned!",
@@ -445,7 +451,7 @@ def get_sheet_keys(
             return (
                 [],
                 [],
-                discord_utils.create_failure_embed(
+                embed_utils.create_failure_embed(
                     f"The channel {ctx.message.channel.mention} is not tethered to any Google sheet."
                 ),
             )
@@ -487,7 +493,7 @@ async def sheetcreatetabgeneric(
     template_or_meta,
 ):
     """Actually creates the sheet and handles errors"""
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     curr_sheet_link = None
     newsheet = None
 
@@ -499,7 +505,7 @@ async def sheetcreatetabgeneric(
         if tether_db_result is not None:
             curr_sheet_link = tether_db_result.sheet_link
         else:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value=f"The category **{curr_cat.name}** nor the channel **{curr_chan.name}** are not "
@@ -529,7 +535,7 @@ async def sheetcreatetabgeneric(
             return curr_sheet_link, newsheet
         # Error when the sheet has no template tab
         except gspread.exceptions.WorksheetNotFound:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value=f"The [sheet]({curr_sheet_link}) has no tab named '{template_or_meta}'. "
@@ -542,7 +548,7 @@ async def sheetcreatetabgeneric(
         try:
             await asyncio.to_thread(curr_sheet.worksheet, tab_name)
             # If there is a tab with the given name, that's an error!
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value=f"The [Google sheet at link]({curr_sheet_link}) already has a tab named "
@@ -618,7 +624,7 @@ class OverviewSheet:
                 return i + 1, None
 
         # I don't like Go-style errors, but I also don't want to make this async...
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Failed",
             value=f"I couldn't find the channel {ctx.channel.mention} in the sheet."
@@ -651,7 +657,7 @@ async def create_puzzle_channel_from_template(
         - "forum": a new post in the forum the command was used in (must be used inside a forum post)
         - "none": only the tab; its Overview row has no channel ID
     """
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     tab_name = puzzle_name.replace("#", "").replace("-", " ")
 
     # Find tether for this category/channel
@@ -741,7 +747,7 @@ async def create_puzzle_channel_from_template(
 
     # Tell user if fallback was used
     if used_fallback:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Note",
             value=f"The tab `{desired_template_tab}` does not exist on the tethered sheet. Using `Template` tab instead.",
@@ -753,7 +759,7 @@ async def create_puzzle_channel_from_template(
     try:
         await asyncio.to_thread(curr_sheet.worksheet, tab_name)
         # If there is a tab with the given name, that's an error!
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Failed",
             value=f"The [Google sheet at link]({curr_sheet_link}) already has a tab named "
@@ -898,7 +904,7 @@ async def create_puzzle_channel_from_template(
         return curr_sheet_link, newsheet, new_chan
 
     await ctx.message.add_reaction(emoji.emojize(":check_mark_button:"))
-    success_embed = discord_utils.create_embed()
+    success_embed = embed_utils.create_embed()
     if new_chan is None:
         success_text = (
             f"Tab **{tab_name}** created at [{newsheet.spreadsheet.title}]({final_sheet_link}) "
@@ -928,7 +934,7 @@ async def _create_and_set_up_puzzle_chan(
 ):
     """Creates the channel, thread or forum post for create_puzzle_channel_from_template,
     pins the tab link, puzzle link and notes, and tethers it. Returns None on failure."""
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     if chan_type == "chan":
         new_chan = await discord_utils.createchannelgeneric(
             ctx.guild, ctx.channel.category, puzzle_name
@@ -951,7 +957,7 @@ async def _create_and_set_up_puzzle_chan(
         )
         return None
 
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     embed.add_field(
         name="Success",
         value=f"Tab **{tab_name}** has been created at [{newsheet.spreadsheet.title}]({final_sheet_link}) spreadsheet.",
@@ -973,7 +979,7 @@ async def _create_and_set_up_puzzle_chan(
         await new_chan.send(embed=embed_or_none)
 
     if puzzle_url:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.description = puzzle_url
         msg2 = await new_chan.send(embed=embed)
         embed_or_none = await discord_utils.pin_message(msg2)
@@ -983,7 +989,7 @@ async def _create_and_set_up_puzzle_chan(
             await msg2.add_reaction(emoji.emojize(":pushpin:"))
 
     if notes:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.description = f"`{notes}`"
         msg3 = await new_chan.send(embed=embed)
 
@@ -1078,7 +1084,7 @@ async def get_overview(
 
 async def sheet_move_to_archive(gspread_client, ctx: commands.Context):
     """Handles the sheet aspect of mtahydra."""
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     result, _ = await asyncio.to_thread(
         findsheettether, ctx.message.channel.category_id, ctx.message.channel.id
     )
@@ -1147,7 +1153,7 @@ async def batch_create_puzzle_channels(
     )
 
     if result is None:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Failed",
             value=f"Neither the category **{ctx.channel.category.name}** nor the channel **{ctx.channel.name}** "
@@ -1171,7 +1177,7 @@ async def batch_create_puzzle_channels(
         insert_index = get_new_puzzle_tab_index(all_worksheets)
 
     except gspread.exceptions.WorksheetNotFound:
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Failed",
             value="The sheet is missing either the 'Template' or 'Overview' tab.",
@@ -1197,7 +1203,7 @@ async def batch_create_puzzle_channels(
 
         # Check if a sheet with this name already exists (using cached list)
         if tab_name in existing_sheet_names:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value=f"A sheet with the name `{tab_name}` already exists. Skipping `{puzzle_name}`.",
@@ -1213,7 +1219,7 @@ async def batch_create_puzzle_channels(
         if new_channel is not None:
             channels.append((puzzle_name, tab_name, puzzle_url, notes, new_channel))
         else:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value=f"Could not create channel for `{puzzle_name}`. "
@@ -1263,7 +1269,7 @@ async def batch_create_puzzle_channels(
         raise
     except Exception as e:  # noqa: BLE001 - the channels exist, so say which step failed
         logging_utils.log_caught_error(e, "creating puzzle tabs")
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Failed",
             value=f"Could not create sheets. Error: {e}",
@@ -1383,7 +1389,7 @@ async def batch_create_puzzle_channels(
 
             # Send messages to channel
             try:
-                embed = discord_utils.create_embed()
+                embed = embed_utils.create_embed()
                 embed.add_field(
                     name="Success",
                     value=f"Tab **{tab_name}** has been created at [{newsheet.spreadsheet.title}]({final_sheet_link}) spreadsheet.",
@@ -1393,7 +1399,7 @@ async def batch_create_puzzle_channels(
                 await discord_utils.pin_message(msg)
 
                 if puzzle_url:
-                    embed = discord_utils.create_embed()
+                    embed = embed_utils.create_embed()
                     embed.description = puzzle_url
                     msg2 = await channel.send(embed=embed)
                     embed_or_none = await discord_utils.pin_message(msg2)
@@ -1401,7 +1407,7 @@ async def batch_create_puzzle_channels(
                         await msg2.add_reaction(emoji.emojize(":pushpin:"))
 
                 if notes:
-                    embed = discord_utils.create_embed()
+                    embed = embed_utils.create_embed()
                     embed.description = f"`{notes}`"
                     msg3 = await channel.send(embed=embed)
                     embed_or_none = await discord_utils.pin_message(msg3)
@@ -1411,7 +1417,7 @@ async def batch_create_puzzle_channels(
                 pass  # The welcome messages and pins are nice to have
         except Exception as e:  # noqa: BLE001 - one puzzle's failure shouldn't stop the rest
             logging_utils.log_caught_error(e, f"setting up {puzzle_name}")
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value=f"Error processing `{puzzle_name}`. Error: {e}",
@@ -1430,7 +1436,7 @@ async def batch_create_puzzle_channels(
         return []
     except Exception as e:  # noqa: BLE001 - the channels and tabs exist, so say which step failed
         logging_utils.log_caught_error(e, "updating puzzle tabs")
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Failed",
             value=f"Could not update sheets. Error: {e}",
@@ -1550,7 +1556,7 @@ async def find_unarchive_category(
         return possible_solving_categories[0]
     if len(possible_solving_categories) > 1:
         # Collate list into embed so user can pick
-        selection_embed = discord_utils.create_embed()
+        selection_embed = embed_utils.create_embed()
         selection_embed.add_field(
             name="Multiple possible main hunt categories found",
             value=f'Please specify which category to move the channel to by using `{ctx.prefix}{command_name} "Category Name"`.\n\n'

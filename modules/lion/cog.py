@@ -8,6 +8,7 @@ from utils import (
     batch_update_utils,
     command_predicates,
     discord_utils,
+    embed_utils,
     google_utils,
     sheet_utils,
     sheets_constants,
@@ -53,7 +54,7 @@ class LionCog(commands.Cog, name="Lion"):
 
         final_link = curr_sheet_link + "/edit#gid=" + str(tab_id)
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         embed.add_field(
             name="Success",
@@ -141,7 +142,7 @@ class LionCog(commands.Cog, name="Lion"):
 
     async def sheetmta_generic(self, ctx: commands.Context):
         """Just handles the sheet aspect of mtalion, moving the tab associated with ctx.channel to the end of the sheet"""
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         base = SheetCommandBase(ctx, self.gspread_client)
         _, overview_sheet, row_to_find = await base.get_sheet_context()
 

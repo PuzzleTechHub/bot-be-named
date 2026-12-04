@@ -4,7 +4,7 @@ import geopy
 from nextcord.ext import commands
 
 from modules.time import time_utils
-from utils import discord_utils
+from utils import discord_utils, embed_utils
 
 """
 Time module. Code to get time and timezone from different locations, convert timezones and similar.
@@ -31,11 +31,11 @@ class TimeCog(commands.Cog, name="Time"):
         Usage: `~time Boston, Massachusetts, USA`
         Usage: `~time Tokyo, Japan`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # No location provided
         if len(args) < 1:
-            embed = discord_utils.create_no_argument_embed("location")
+            embed = embed_utils.create_no_argument_embed("location")
             await discord_utils.send_message(ctx, embed)
             return
         # Allow long input (e.g. St. Louis, Missouri, USA)
@@ -57,7 +57,7 @@ class TimeCog(commands.Cog, name="Time"):
             time_utils.format_utc_offset(timezone_dict),
             time_utils.format_time(timezone_dict["time"]),
         ]
-        embed = discord_utils.populate_embed(names, values, inline=False)
+        embed = embed_utils.populate_embed(names, values, inline=False)
 
         await discord_utils.send_message(ctx, embed)
 

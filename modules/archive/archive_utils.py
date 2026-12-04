@@ -5,11 +5,11 @@ import shutil
 import urllib.parse
 
 from modules.archive import archive_constants
-from utils import discord_utils
+from utils import embed_utils
 
 
 def get_delay_embed():
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     embed.add_field(
         name="Warning: Delay!",
         value="Hi! It appears we're a little busy at the moment, so our archiving may take a while. "

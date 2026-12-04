@@ -1,7 +1,7 @@
 import nextcord
 from nextcord.ext import commands
 
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, embed_utils
 
 """
 Discord Role management module. Bundle of all discord functions and commands related to managing roles in any discord guild.
@@ -41,7 +41,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~assignrole "NewRoleName" @User1`
         Usage: `~assignrole "NewRolename"` (if no users given, just creates the role)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if isinstance(rolename, nextcord.Member):
             await discord_utils.send_failure(
@@ -162,7 +162,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~unassignrole @RoleName here (Everyone who can see this channel, including BBN)`
         Usage: `~unassignrole "RoleName" "User 1"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         role_to_unassign = await discord_utils.find_role(ctx, rolename)
 
@@ -270,7 +270,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~clonerole @RoleName "NewRoleName"`
         Usage: `~clonerole @RoleName @RoleName2`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         oldrole_as_role = await discord_utils.find_role(ctx, oldrole)
         newrole_as_role = await discord_utils.find_role(ctx, newrole)
@@ -334,7 +334,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~deleterole "RoleName"`
         Usage: `~deleterole @RoleMention`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         role_to_delete = await discord_utils.find_role(ctx, rolename)
 
@@ -372,7 +372,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~listroles` (All roles in the server)
         Usage: `~listrole @RoleName` (List all users with role @RoleName)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if rolename == "":
             roles = await ctx.guild.fetch_roles()
@@ -427,7 +427,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~subtractrole @role_a @role_b @role_c` (Those in @role_a but not in @role_b or @role_c)
         Usage: `~subtractrole @role_a @user_a` (those in @role_a but who aren't @user_a)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         role_to_list = await discord_utils.find_role(ctx, rolename)
 
@@ -483,7 +483,7 @@ class DiscordRoleManagementCog(commands.Cog, name="Discord Role Management"):
         Usage: `~unreactrole here` (as a reply to the message: everyone who can see this channel, including BBN)
         Usage: `~unreactrole @RoleA "RoleB"` (checks the last message)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         await discord_utils.ensure_members_cached(ctx.guild)
         members = []

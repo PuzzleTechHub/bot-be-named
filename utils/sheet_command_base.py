@@ -2,7 +2,7 @@ import asyncio
 
 from nextcord.ext import commands
 
-from utils import discord_utils, sheet_utils
+from utils import discord_utils, embed_utils, sheet_utils
 
 
 class SheetCommandBase:
@@ -11,7 +11,7 @@ class SheetCommandBase:
     def __init__(self, ctx: commands.Context, gspread_client):
         self.ctx = ctx
         self.gspread_client = gspread_client
-        self.embed = discord_utils.create_embed()
+        self.embed = embed_utils.create_embed()
 
     async def get_sheet_context(self):
         """Returns (sheet_link, overview_sheet, row_num) or (None, None, None) on error"""

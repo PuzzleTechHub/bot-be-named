@@ -4,7 +4,7 @@ import gspread
 import pytest
 
 from tests.fakes import FakeCategory, FakeChannel, FakeContext, FakeGuild, add_tether
-from utils import sheet_utils, sheets_constants
+from utils import embed_utils, sheet_utils, sheets_constants
 
 SHEET = "https://docs.google.com/spreadsheets/d/gph1/edit"
 
@@ -233,7 +233,7 @@ async def test_handle_gspread_error(ctx, status, message, text):
 
 
 async def test_handle_gspread_error_adds_to_given_embed(ctx):
-    embed = sheet_utils.discord_utils.create_success_embed("Made the tab")
+    embed = embed_utils.create_success_embed("Made the tab")
     result = await sheet_utils.handle_gspread_error(
         ctx, api_error("PERMISSION_DENIED"), embed
     )

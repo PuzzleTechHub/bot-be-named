@@ -5,7 +5,7 @@ import emoji
 import nextcord
 from nextcord.ext import commands
 
-from utils import command_predicates, discord_utils, paging_utils
+from utils import command_predicates, discord_utils, embed_utils, paging_utils
 
 """
 Discord module. Functions and commands related specifically to discord functionality, that does not intersect with any other modules.
@@ -70,7 +70,7 @@ def pin_pages(channel_name: str, pins: list[nextcord.Message]) -> list[nextcord.
     count = f"{len(pins)} pinned message{'' if len(pins) == 1 else 's'}"
     embeds = []
     for number, chunk in enumerate(chunks, start=1):
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.title = f"Pins in #{channel_name}"[:256]
         embed.description = "\n\n".join(chunk) or "There are no pinned messages here."
         footer = count
@@ -158,16 +158,14 @@ class DiscordCog(commands.Cog, name="Discord"):
         Usage: `~unpin` (as a reply to pinned message)
         Usage: `~unpin 3 delete` (unpins latest 3 pins and deletes command message)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         to_delete = False  # Use this to decide whether to delete extra messages or not
         if delete_argument.lower()[0:3] in ["del", "delete"]:
             to_delete = True
 
         if not isinstance(num_to_unpin, int) or num_to_unpin < 1:
-            embed = discord_utils.create_no_argument_embed(
-                "number of messages to unpin"
-            )
+            embed = embed_utils.create_no_argument_embed("number of messages to unpin")
             await discord_utils.send_message(ctx, embed)
             return
 
@@ -246,7 +244,7 @@ class DiscordCog(commands.Cog, name="Discord"):
         Permission Category : Verified Roles only.
         Usage: `~stats`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         guild = ctx.guild
 
@@ -292,7 +290,7 @@ class DiscordCog(commands.Cog, name="Discord"):
         Usage: `~catstats` (current category)
         Usage: `~catstats "Cat Name"` (Named category)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if cat_name == "":
             cat = ctx.message.channel.category
@@ -336,7 +334,7 @@ class DiscordCog(commands.Cog, name="Discord"):
 
         Usage: `~listreacts` (as a reply to a message)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if not ctx.message.reference:
             await discord_utils.send_failure(
@@ -366,7 +364,7 @@ class DiscordCog(commands.Cog, name="Discord"):
 
         Usage: `~listemojis`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name=f"Emoji in {ctx.guild.name}",
             value=f"{chr(10).join([f'{emoji} - {emoji.name} - {emoji.id}' for emoji in ctx.guild.emojis])}",
@@ -385,7 +383,7 @@ class DiscordCog(commands.Cog, name="Discord"):
         Permission Category : Verified Roles only.
         Usage: `~steal :emote1: :emote2:`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         for to_steal in emojis:
             url = str(to_steal.url)

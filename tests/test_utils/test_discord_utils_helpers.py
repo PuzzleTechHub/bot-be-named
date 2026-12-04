@@ -5,7 +5,6 @@ from unittest.mock import AsyncMock, MagicMock
 import nextcord
 import pytest
 
-import constants
 from tests.fakes import (
     FakeCategory,
     FakeChannel,
@@ -16,7 +15,7 @@ from tests.fakes import (
     FakeRole,
     FakeThread,
 )
-from utils import discord_utils, logging_utils
+from utils import discord_utils, embed_utils, logging_utils
 
 
 def _ctx(**guild_attrs):
@@ -31,7 +30,7 @@ def _ctx(**guild_attrs):
 
 async def test_send_message_short_embed():
     ctx = _ctx()
-    embed = discord_utils.create_success_embed("Done")
+    embed = embed_utils.create_success_embed("Done")
     sent = await discord_utils.send_message(ctx, embed)
     assert sent == ctx.sent
     # split_embed always sends a copy
@@ -41,7 +40,7 @@ async def test_send_message_short_embed():
 
 async def test_send_message_splits_long_field():
     ctx = _ctx()
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     long_text = ("word " * 1000).strip()
     embed.add_field(name="Puzzles", value=long_text, inline=False)
     await discord_utils.send_message(ctx, embed)
@@ -52,14 +51,14 @@ async def test_send_message_splits_long_field():
 
 async def test_send_message_long_field_ending_on_split():
     ctx = _ctx()
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     embed.add_field(name="Puzzles", value="word " * 1000, inline=False)
     await discord_utils.send_message(ctx, embed)
 
 
 async def test_send_message_splits_many_fields():
     ctx = _ctx()
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     for n in range(10):
         embed.add_field(name=f"Field {n}", value="x" * 1000, inline=False)
     sent = await discord_utils.send_message(ctx, embed)
@@ -109,40 +108,6 @@ def test_bot_owners_env_not_set(monkeypatch):
     monkeypatch.delenv("BOT_OWNER_DISCORD_ID", raising=False)
     assert discord_utils.bot_owner_ids() == []
     assert discord_utils.bot_owner_mention() == "the bot owner"
-
-
-def test_create_embed():
-    embed = discord_utils.create_embed()
-    assert embed.description == ""
-    assert embed.color.value == constants.EMBED_COLOR
-    assert embed.fields == []
-
-
-@pytest.mark.parametrize(
-    "args, value",
-    [
-        ((), "You need to supply a argument!"),
-        (("channel",), "You need to supply a channel!"),
-    ],
-)
-def test_create_no_argument_embed(args, value):
-    [field] = discord_utils.create_no_argument_embed(*args).fields
-    assert (field.name, field.value) == ("Failed", value)
-
-
-@pytest.mark.parametrize("inline", [False, True])
-def test_populate_embed(inline):
-    embed = discord_utils.populate_embed(["a", "b"], ["1", "2"], inline=inline)
-    assert [(f.name, f.value, f.inline) for f in embed.fields] == [
-        ("a", "1", inline),
-        ("b", "2", inline),
-    ]
-    assert embed.color.value == constants.EMBED_COLOR
-
-
-def test_populate_embed_uneven():
-    with pytest.raises(AssertionError):
-        discord_utils.populate_embed(["a", "b"], ["1"])
 
 
 # Finds

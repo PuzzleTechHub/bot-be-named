@@ -17,6 +17,7 @@ from utils import (
     batch_update_utils,
     command_predicates,
     discord_utils,
+    embed_utils,
     google_utils,
     logging_utils,
     sheet_utils,
@@ -59,7 +60,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         if overview_sheet is None:
             return
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         round_col = sheets_constants.ROUND_COLUMN
 
@@ -167,7 +168,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                 for channel in missing
             )
 
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(name="Current Notes", value="\n".join(lines), inline=False)
             await discord_utils.send_message(ctx, embed)
             return
@@ -180,7 +181,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         if overview_sheet is None:
             return
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         notes_col = sheets_constants.NOTES_COLUMN
 
@@ -250,7 +251,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         """
         # Type guard: ensure we're in a guild text channel
         if not isinstance(ctx.channel, (nextcord.TextChannel, nextcord.Thread)):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "This command can only be used in a guild text channel or thread."
             )
             await discord_utils.send_message(ctx, embed)
@@ -258,7 +259,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         # Check if new_name is provided
         if new_name is None or new_name.strip() == "":
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "You need to provide a new name for the puzzle."
             )
             await discord_utils.send_message(ctx, embed)
@@ -272,7 +273,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         if overview_sheet is None or curr_sheet_link is None:
             return
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # Get the sheet tab ID for the current channel
         sheet_tab_id_col = sheets_constants.SHEET_TAB_ID_COLUMN
@@ -281,7 +282,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         )
 
         if sheet_tab_id is None or sheet_tab_id == "":
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"Could not find sheet tab ID for {ctx.channel.mention}."
             )
             await discord_utils.send_message(ctx, embed)
@@ -302,7 +303,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                     break
 
             if worksheet is None:
-                embed = discord_utils.create_failure_embed(
+                embed = embed_utils.create_failure_embed(
                     f"Could not find worksheet with ID {sheet_tab_id}."
                 )
                 await discord_utils.send_message(ctx, embed)
@@ -314,7 +315,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             # Check if a sheet with the new name already exists
             existing_sheet_names = {ws.title for ws in all_worksheets}
             if new_tab_name in existing_sheet_names and new_tab_name != old_tab_name:
-                embed = discord_utils.create_failure_embed(
+                embed = embed_utils.create_failure_embed(
                     f"A sheet with the name `{new_tab_name}` already exists."
                 )
                 await discord_utils.send_message(ctx, embed)
@@ -392,7 +393,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         if not matched_roles:
             return
 
-        start_embed = discord_utils.create_embed()
+        start_embed = embed_utils.create_embed()
         start_embed.add_field(
             name="Summary Started",
             value="Your summarizing has begun! This may take a while, if I run into "
@@ -441,7 +442,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                     messages.append(f"- {currchan.mention} - *(empty description)*")
 
         if not messages:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Failed",
                 value="No puzzle channels found for your roles yet.",
@@ -454,7 +455,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         # Split into multiple messages
         chunk_size = hydra_constants.SUMMARY_CHUNK_SIZE
         for i in range(0, len(messages), chunk_size):
-            final_embed = discord_utils.create_embed()
+            final_embed = embed_utils.create_embed()
             chunk = messages[i : i + chunk_size]
 
             for j, msg in enumerate(chunk):
@@ -715,7 +716,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         4thPuzzle "http://link.com" "Some notes here"
         """
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         content = content.strip()
 
@@ -784,7 +785,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                 failed_messages.append(f"- `{puzzle_name}`")
 
         if success_count > 0:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="Success",
                 value=(
@@ -819,11 +820,11 @@ class HydraCog(commands.Cog, name="Hydra"):
         Permission Category : Trusted Roles only.
         Usage: `~deletehydra #puzzle-channel` (deletes #puzzle-channel)
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # Check if channel mention is provided
         if channel_mention == "":
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "Please provide a channel to delete. Usage: `~deletehydra #puzzle-channel`"
             )
             await discord_utils.send_message(ctx, embed)
@@ -843,7 +844,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                     target_channel = None
 
         if target_channel is None:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "Please mention the channel, not just type its name!"
             )
             await discord_utils.send_message(ctx, embed)
@@ -851,7 +852,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         # Type guard: ensure target is a text channel or thread
         if not isinstance(target_channel, (nextcord.TextChannel, nextcord.Thread)):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "Can only delete text channels and threads."
             )
             await discord_utils.send_message(ctx, embed)
@@ -859,7 +860,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         # Check that the target channel is not the same as the command channel
         if target_channel.id == ctx.channel.id:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "You cannot delete the channel you are currently in. Please run this command from a different channel."
             )
             await discord_utils.send_message(ctx, embed)
@@ -873,7 +874,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         )
 
         if result is None:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"The channel {target_channel.mention} is not tethered to any Google sheet."
             )
             await discord_utils.send_message(ctx, embed)
@@ -882,7 +883,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         curr_sheet_link = str(result.sheet_link)
 
         # Confirmation prompt
-        confirm_embed = discord_utils.create_embed()
+        confirm_embed = embed_utils.create_embed()
         confirm_embed.add_field(
             name="Confirm deletion?",
             value=f"You are about to delete the channel {target_channel.mention} and its corresponding tab in the sheet.\n\n"
@@ -914,7 +915,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                 check=check_correct_react,
             )
         except TimeoutError:
-            timeout_embed = discord_utils.create_embed()
+            timeout_embed = embed_utils.create_embed()
             timeout_embed.add_field(
                 name="Cancelled!",
                 value="No confirmation received in time. "
@@ -926,7 +927,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         # If the user reacted with the cancel emoji, abort immediately.
         if str(reaction.emoji) == hydra_constants.CANCEL_EMOJI:
-            cancel_embed = discord_utils.create_embed()
+            cancel_embed = embed_utils.create_embed()
             cancel_embed.add_field(
                 name="Aborted!",
                 value=f"Deletion aborted. {target_channel.mention} will not be deleted.",
@@ -940,7 +941,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         # If another deletion holds the lock, let the user know it may take a while.
         delay_msg = None
         if self.lock.locked():
-            delay_embed = discord_utils.create_embed()
+            delay_embed = embed_utils.create_embed()
             delay_embed.add_field(
                 name="Warning: Delay!",
                 value="Another deletion is in progress, so this one may take a while. "
@@ -952,7 +953,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         async with self.lock:
             if delay_msg:
                 await delay_msg.delete()
-            progress_embed = discord_utils.create_embed()
+            progress_embed = embed_utils.create_embed()
             progress_embed.add_field(
                 name="Deletion in Progress",
                 value=f"Deleting channel {target_channel.mention} and its corresponding tab. Please wait...",
@@ -967,7 +968,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                     archived = await ctx.invoke(archive_cmd, target_channel.mention)
                     if archived is False:
                         await progress_msg.delete()
-                        fail_embed = discord_utils.create_embed()
+                        fail_embed = embed_utils.create_embed()
                         fail_embed.add_field(
                             name="Aborted!",
                             value=f"Archiving failed, so {target_channel.mention} will not be deleted.",
@@ -1090,7 +1091,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                 await progress_msg.delete()
 
                 # 6. Send success message
-                success_embed = discord_utils.create_embed()
+                success_embed = embed_utils.create_embed()
 
                 status_lines = []
                 status_lines.append(
@@ -1123,7 +1124,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             except gspread.exceptions.APIError as e:
                 await sheet_utils.handle_gspread_error(ctx, e)
             except nextcord.Forbidden:
-                embed = discord_utils.create_failure_embed(
+                embed = embed_utils.create_failure_embed(
                     "I do not have permission to delete the channel."
                 )
                 await discord_utils.send_message(ctx, embed)
@@ -1161,18 +1162,18 @@ class HydraCog(commands.Cog, name="Hydra"):
             try:
                 limit = int(limit_arg)
                 if limit <= 0:
-                    embed = discord_utils.create_failure_embed(
+                    embed = embed_utils.create_failure_embed(
                         "Limit must be a positive integer."
                     )
                     await discord_utils.send_message(ctx, embed)
                     return
             except ValueError:
-                embed = discord_utils.create_failure_embed("Limit must be an integer.")
+                embed = embed_utils.create_failure_embed("Limit must be an integer.")
                 await discord_utils.send_message(ctx, embed)
                 return
 
         if limit > hydra_constants.WATCH_MAX_LIMIT:
-            capped_embed = discord_utils.create_embed()
+            capped_embed = embed_utils.create_embed()
             capped_embed.add_field(
                 name="Note",
                 value=f"Message limit capped at {hydra_constants.WATCH_MAX_LIMIT} (you requested {limit}).",
@@ -1181,7 +1182,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             await discord_utils.send_message(ctx, capped_embed)
             limit = hydra_constants.WATCH_MAX_LIMIT
 
-        start_embed = discord_utils.create_embed()
+        start_embed = embed_utils.create_embed()
         start_embed.add_field(
             name="Summary Started",
             value="Your summarizing has begun! This may take a while. If I run into any errors, I'll let you know.",
@@ -1191,7 +1192,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         start_msg = (await discord_utils.send_message(ctx, start_embed))[0]
 
         for role in matched_roles:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             categories = summary_utils.get_role_categories(ctx.guild, role)
             cat_names = ", ".join([f"`{cat.name}`" for cat in categories])
             entries, failed = await summary_utils.get_roles_channels(
@@ -1296,7 +1297,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                 inline=False,
             )
             await discord_utils.send_message(ctx, embed)
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
 
             if channel_counts:
                 ch_lines = [
@@ -1307,7 +1308,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                     name="By channel", value="\n".join(ch_lines), inline=False
                 )
                 await discord_utils.send_message(ctx, embed)
-                embed = discord_utils.create_embed()
+                embed = embed_utils.create_embed()
 
             if author_counts:
                 author_lines = [
@@ -1427,7 +1428,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         else:
             answer_display = "*(no answer provided)*"
 
-        stream_embed = discord_utils.create_embed()
+        stream_embed = embed_utils.create_embed()
         stream_embed.add_field(
             name="🎉 Puzzle Solved!",
             value=(
@@ -1449,7 +1450,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             except nextcord.HTTPException:
                 failed.append(stream_channel.mention)
         if failed:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't post this solve in {', '.join(failed)}. Do I have permission"
                 " to post messages there?"
             )
@@ -1550,7 +1551,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         """
         # Type guard: ensure we're in a guild text channel
         if not isinstance(ctx.channel, nextcord.TextChannel):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "This command can only be used in a guild (server) text channel."
             )
             await discord_utils.send_message(ctx, embed)
@@ -1562,7 +1563,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         if overview_sheet is None or row_to_find is None:
             return
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         sheet_tab_id_col = sheets_constants.SHEET_TAB_ID_COLUMN
         try:
@@ -1570,14 +1571,14 @@ class HydraCog(commands.Cog, name="Hydra"):
             _, col_idx = gspread.utils.a1_to_rowcol(sheet_tab_id_col + "1")
             sheet_tab_id = overview_values[row_to_find - 1][col_idx - 1]
         except IndexError:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"Could not find the Sheet Tab ID for channel {ctx.channel.mention} in the Overview sheet."
             )
             await discord_utils.send_message(ctx, embed)
             return
 
         if ctx.channel.category is None:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"The channel {ctx.channel.mention} is not in a category."
             )
             await discord_utils.send_message(ctx, embed)
@@ -1590,32 +1591,32 @@ class HydraCog(commands.Cog, name="Hydra"):
             return
 
         # Try to move the channel
-        channel_embed = discord_utils.create_embed()
+        channel_embed = embed_utils.create_embed()
         try:
             await ctx.channel.edit(category=main_category)
-            channel_embed = discord_utils.create_success_embed(
+            channel_embed = embed_utils.create_success_embed(
                 f"Successfully moved channel {ctx.channel.mention} to category `{main_category.name}`."
             )
             await discord_utils.send_message(ctx, channel_embed)
         except nextcord.Forbidden:
-            channel_embed = discord_utils.create_failure_embed(
+            channel_embed = embed_utils.create_failure_embed(
                 f"I do not have permission to move the channel {ctx.channel.mention} to category `{main_category.name}`."
             )
             await discord_utils.send_message(ctx, channel_embed)
             return
         except nextcord.HTTPException as e:
-            channel_embed = discord_utils.create_failure_embed(
+            channel_embed = embed_utils.create_failure_embed(
                 f"Could not move channel {ctx.channel.mention} to category `{main_category.name}`. Error: {e}"
             )
             await discord_utils.send_message(ctx, channel_embed)
             return
 
         # Move the sheet tab into the active section
-        tab_embed = discord_utils.create_embed()
+        tab_embed = embed_utils.create_embed()
 
         # Type check for curr_sheet_link
         if curr_sheet_link is None:
-            tab_embed = discord_utils.create_failure_embed("Could not find sheet link.")
+            tab_embed = embed_utils.create_failure_embed("Could not find sheet link.")
             await discord_utils.send_message(ctx, tab_embed)
             return
 
@@ -1648,7 +1649,7 @@ class HydraCog(commands.Cog, name="Hydra"):
                     ]
                 },
             )
-            tab_embed = discord_utils.create_success_embed(
+            tab_embed = embed_utils.create_success_embed(
                 f"Successfully moved the sheet tab for {ctx.channel.mention} to the active section."
             )
             await discord_utils.send_message(ctx, tab_embed)
@@ -1677,14 +1678,14 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         role = await discord_utils.find_role(ctx, role_or_rolename)
         if role is None:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't find role `{role_or_rolename}`"
             )
             await discord_utils.send_message(ctx, embed)
             return
 
         if role.is_default():
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 "Summaries can't be allowed for `@everyone`. Please pick a specific role."
             )
             await discord_utils.send_message(ctx, embed)
@@ -1692,7 +1693,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         channel = await discord_utils.find_chan_or_thread(ctx, chan_or_channame)
         if not isinstance(channel, nextcord.TextChannel):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't find channel `{chan_or_channame}`"
             )
             await discord_utils.send_message(ctx, embed)
@@ -1702,13 +1703,13 @@ class HydraCog(commands.Cog, name="Hydra"):
             ctx.guild.id, ctx.guild.name, channel.id, channel.name, role.id, role.name
         )
         if not added:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"{role.mention} is already allowed in {channel.mention}"
             )
             await discord_utils.send_message(ctx, embed)
             return
 
-        embed = discord_utils.create_success_embed(
+        embed = embed_utils.create_success_embed(
             f"{role.mention} can now run summaries in {channel.mention}."
         )
         await discord_utils.send_message(ctx, embed)
@@ -1728,7 +1729,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         """
         role = await discord_utils.find_role(ctx, role_or_rolename)
         if role is None:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't find role `{role_or_rolename}`"
             )
             await discord_utils.send_message(ctx, embed)
@@ -1736,7 +1737,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         channel = await discord_utils.find_chan_or_thread(ctx, chan_or_channame)
         if not isinstance(channel, nextcord.TextChannel):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't find text channel `{chan_or_channame}`"
             )
             await discord_utils.send_message(ctx, embed)
@@ -1745,11 +1746,11 @@ class HydraCog(commands.Cog, name="Hydra"):
         deleted = database.delete_summary_grant(channel.id, role.id)
 
         if not deleted:
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"{role.mention} isn't allowed in {channel.mention}, so there's nothing to remove."
             )
         else:
-            embed = discord_utils.create_success_embed(
+            embed = embed_utils.create_success_embed(
                 f"{role.mention} can no longer run summaries in {channel.mention}"
             )
         await discord_utils.send_message(ctx, embed)
@@ -1778,7 +1779,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             )
             lines.append(f"- {role_text} in {channel_text}")
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name=f"Summary grants for {ctx.guild.name}",
             value="\n".join(lines) if lines else "No summary grants found.",
@@ -1811,7 +1812,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             channel = ctx.channel
 
         if not isinstance(channel, nextcord.TextChannel):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't find text channel `{channel}`"
             )
             await discord_utils.send_message(ctx, embed)
@@ -1861,7 +1862,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             f"`{link}`: **Failed** - invalid sheet link." for link in bad_links
         )
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name=f"Solve streams to {channel.name}",
             value="\n".join(lines),
@@ -1896,7 +1897,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             channel = ctx.channel
 
         if not isinstance(channel, nextcord.TextChannel):
-            embed = discord_utils.create_failure_embed(
+            embed = embed_utils.create_failure_embed(
                 f"I couldn't find text channel `{channel}`"
             )
             await discord_utils.send_message(ctx, embed)
@@ -1924,7 +1925,7 @@ class HydraCog(commands.Cog, name="Hydra"):
             f"`{link}`: **Failed** - invalid sheet link." for link in bad_links
         )
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name=f"Removed solve streams from {channel.name}",
             value="\n".join(lines),

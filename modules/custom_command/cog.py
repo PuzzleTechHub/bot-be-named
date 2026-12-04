@@ -4,7 +4,7 @@ from nextcord.ext import commands
 
 import constants
 import database
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, embed_utils
 
 """
 Custom command module. Allows users to set their own "custom command" of saveable image/embed/messages making a lot of easy to retrieve utility.
@@ -26,7 +26,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
         self, ctx: commands.Context, command_name, is_global: bool
     ) -> bool:
         """Checks if the command name is free before asking for any responses to fill it with."""
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         if command_name in constants.DEFAULT_COMMANDS:
             embed.add_field(
                 name="Failed",
@@ -68,7 +68,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
         responses = []
 
         while True:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             if responses:
                 embed.add_field(
                     name=f"Received response {len(responses)}!",
@@ -122,7 +122,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
             for task in pending:
                 task.cancel()
 
-            final_embed = discord_utils.create_embed()
+            final_embed = embed_utils.create_embed()
             # The user timed out...
             if not done:
                 if responses:
@@ -172,7 +172,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
         is_global: bool,
     ):
         """Saves a new custom command to the database and then the cache. Then, it sends the result."""
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         # Global commands are kept under constants.DB_GLOBAL instead of a server id
         server_id = constants.DB_GLOBAL if is_global else ctx.guild.id
         server_name = "Global" if is_global else ctx.guild.name
@@ -358,7 +358,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
 
     async def list_cc_responses(self, ctx: commands.Context, command_name):
         """Sends all the numbered response(s) of a given custom command."""
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         # Look in this server first, then the global custom commands. Server commands take priority.
         # The else block below only runs if the command is in neither.
         for guild_id in (ctx.guild.id, constants.DB_GLOBAL):
@@ -397,7 +397,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
 
         Usage: `~listcc`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # The guild's custom commands
         guild_id = ctx.guild.id
@@ -543,7 +543,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
             )
             return
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         database.set_custom_command_responses(server_id, command_name, responses)
         embed.add_field(
             name="Success",
@@ -557,7 +557,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
     ):
         """Removes one response from a server custom command, but will refuse to remove the last one.
         If the server has no command with that name, the Bot Owner can remove a response from the global one."""
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         guild_id = ctx.guild.id
         if command_name not in database.CUSTOM_COMMANDS[guild_id]:
             if await ctx.bot.is_owner(
@@ -631,7 +631,7 @@ class CustomCommandCog(commands.Cog, name="Custom Commands"):
         """
         command_name = command_name.lower()
 
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         guild_id = ctx.guild.id
         if command_name in database.CUSTOM_COMMANDS[guild_id]:
             database.delete_custom_command(guild_id, command_name)

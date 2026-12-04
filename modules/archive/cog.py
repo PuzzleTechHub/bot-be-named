@@ -7,7 +7,7 @@ from nextcord.ext import commands
 
 import constants
 from modules.archive import archive_constants, archive_utils
-from utils import command_predicates, discord_utils
+from utils import command_predicates, discord_utils, embed_utils
 
 """
 Archive module. Exports a channel's history as Discord-style HTML with DiscordChatExporter
@@ -112,7 +112,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
     def get_file_and_embed(self, channel, filesize_limit, out_dir, zip_path, zip_size):
         """Check if the zip can be sent. If it's too big, leave out the biggest media
         files until it fits, and create an embed with message"""
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         if zip_size > filesize_limit:
             smaller_zip_path = self.zip_path_for(channel, "archive_smaller")
@@ -168,7 +168,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
         if not failed:
             return embed
         if embed is None:
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
         embed.add_field(
             name="WARNING: Some threads failed",
             value=f"I couldn't archive everything in {channel.mention}:\n"
@@ -178,7 +178,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
         return embed
 
     def get_error_embed(self, channel, error: ArchiveError):
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         if error.forbidden:
             embed.add_field(
                 name="ERROR: No access",
@@ -198,7 +198,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
     async def check_dce_installed(self, ctx) -> bool:
         if archive_utils.dce_installed():
             return True
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="ERROR: Archiving is not set up",
             value="I can't find DiscordChatExporter, which I need to archive channels. "
@@ -219,13 +219,13 @@ class ArchiveCog(commands.Cog, name="Archive"):
         Usage: `~archivechannel #channel`
         Usage: `~archivechannel #channel1 "channel2"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         owner_mention = discord_utils.bot_owner_mention()
 
         # Check if the user supplied a channel
         if len(args) < 1:
             # No arguments provided
-            embed = discord_utils.create_no_argument_embed("channel")
+            embed = embed_utils.create_no_argument_embed("channel")
             await discord_utils.send_message(ctx, embed)
             return False
         if not await self.check_dce_installed(ctx):
@@ -254,7 +254,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
                     channel = await discord_utils.find_chan_or_thread(ctx, channelname)
 
                     # A new embed for each error so fields don't get repeated from earlier channels
-                    error_embed = discord_utils.create_embed()
+                    error_embed = embed_utils.create_embed()
 
                     if channel is None:
                         error_embed.add_field(
@@ -317,7 +317,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
                     await ctx.send(file=file, embed=embed)
                 except (RuntimeError, nextcord.HTTPException):
                     all_archived = False
-                    embed = discord_utils.create_embed()
+                    embed = embed_utils.create_embed()
                     embed.add_field(
                         name="ERROR: Failed to send archive",
                         value=f"Sorry! I had trouble sending you the archived file for "
@@ -362,7 +362,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
             # Same concern as above with AIO HTTP message sending failures causing discord.py to crash (TODO: Check)
             # Skip chennel when there is a HTTPException because that's Discord refusing
             except (RuntimeError, nextcord.HTTPException):
-                embed = discord_utils.create_embed()
+                embed = embed_utils.create_embed()
                 embed.add_field(
                     name="ERROR: Failed to send archive",
                     value=f"Sorry! I had trouble sending you the archived file for "
@@ -383,12 +383,12 @@ class ArchiveCog(commands.Cog, name="Archive"):
         Permission Category : Verified Roles only.
         Usage: `~archivecategory "Category name"`
         """
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
 
         # Check if the user supplied a category
         if len(args) < 1:
             # No arguments provided
-            embed = discord_utils.create_no_argument_embed("category")
+            embed = embed_utils.create_no_argument_embed("category")
             await discord_utils.send_message(ctx, embed)
             return
         if not await self.check_dce_installed(ctx):
@@ -427,7 +427,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
             if msgs:
                 for msg in msgs:
                     await msg.delete()
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="All Done!",
                 value=f"Successfully archived {category}",
@@ -468,7 +468,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
             if msgs:
                 for msg in msgs:
                     await msg.delete()
-            embed = discord_utils.create_embed()
+            embed = embed_utils.create_embed()
             embed.add_field(
                 name="All Done!",
                 value=f"Successfully archived {ctx.guild}",
@@ -480,7 +480,7 @@ class ArchiveCog(commands.Cog, name="Archive"):
 
     async def get_start_embed(self, channel_or_guild, multiple_channels=None):
         owner_mention = discord_utils.bot_owner_mention()
-        embed = discord_utils.create_embed()
+        embed = embed_utils.create_embed()
         embed.add_field(
             name="Archive Started",
             value=f"Your archiving of {channel_or_guild.mention if hasattr(channel_or_guild, 'mention') else channel_or_guild}"

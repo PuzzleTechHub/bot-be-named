@@ -5,7 +5,13 @@ import gspread
 import nextcord
 from nextcord.ext import commands
 
-from utils import batch_update_utils, discord_utils, sheet_utils, sheets_constants
+from utils import (
+    batch_update_utils,
+    discord_utils,
+    embed_utils,
+    sheet_utils,
+    sheets_constants,
+)
 
 """
 Solved Utils. Used to edit "solved states" from discord channels etc. Allows us to deduplicate code when trying to edit channel names etc.
@@ -64,7 +70,7 @@ async def update_puzzle_status(
     Returns False if the sheet couldn't be updated."""
     status = sheet_utils.normalize_status(status)
     status_info = get_status_info(status)
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
 
     try:
         status_col = overview_sheet.get_cell_value(
@@ -126,7 +132,7 @@ async def update_puzzle_status(
         # None when status_channel already sent its own error, or when a later
         # rename replaced this one (that command reports the channel name)
         if new_embed is not None:
-            embed = discord_utils.merge_embed(embed, new_embed)
+            embed = embed_utils.merge_embed(embed, new_embed)
 
         await ctx.message.add_reaction(emoji.emojize(":check_mark_button:"))
         await discord_utils.send_message(ctx, embed)
@@ -182,7 +188,7 @@ def remove_prefix(channel, prefix: str) -> str:
 
 
 async def status_channel(ctx: commands.Context, status_prefix):
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     try:
         # The new name is worked out from the name the channel has once any earlier
         # rename of it is done, e.g. a ~solved still waiting for Discord's rename limit.
@@ -215,7 +221,7 @@ async def status_channel(ctx: commands.Context, status_prefix):
 
 
 async def status_remove(ctx: commands.Context):
-    embed = discord_utils.create_embed()
+    embed = embed_utils.create_embed()
     channel = ctx.message.channel
     prefixes = sheets_constants.solved_prefixes
     removed = []
