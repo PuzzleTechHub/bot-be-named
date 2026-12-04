@@ -79,8 +79,8 @@ You'll fill in `.env` in step 5. This file stores all environment variables and 
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications), and make a **New Application**.
 2. Open the **Bot** tab. Click **Reset Token**, copy the token and save it. You'll need it later. If you forget the token, reset and copy the new one.
-3. On the same tab, under **Privileged Gateway Intents**, turn on **Server Members Intent** and **Message Content Intent**, then save.
-4. Open the **Installation** tab. Make sure **Guild Install** is on, add the `bot` scope to the guild install, and give it **Administrator** for your private test server.
+3. On the same tab, under **Privileged Gateway Intents**, turn on **Server Members Intent** and **Message Content Intent**, then save. [Intents and permissions](#intents-and-permissions) says why.
+4. Open the **Installation** tab. Make sure **Guild Install** is on, add the `bot` scope to the guild install, and give it **Administrator** for your private test server. For a real hunt server, you can give it only the [permissions it needs](#intents-and-permissions) instead.
 5. Open the install link, pick your test server and authorise it. Don't worry, the bot will appear offline, until Step 6.
 6. In Discord (not the Developer Portal), turn on **Developer Mode** (User Settings -> Advanced), right-click your own name and **Copy User ID**. That's `BOT_OWNER_DISCORD_ID`.
 
@@ -155,6 +155,37 @@ Make sure you don't paste your startup logs anywhere public - Startup currently 
 If all the commmands work, congratulations! You have successfully installed your own local instance of BBN! You're now ready to contribute.
 
 If you get stuck on anything, or have any doubts, please feel free to ask on the BBN discord. Just try not to send any secrets!
+
+### Intents and permissions
+
+#### Gateway intents
+
+The bot turns the default intents on by itself in `bot.py`, but the two privileged ones must also be turned on in the Developer Portal (step 2), or the bot won't work.
+
+| Intent | Privileged? | What it's for |
+| --- | --- | --- |
+| Default intents (servers, channels, messages, reactions, ...) | No | Seeing servers, channels, threads and roles, getting messages to run commands on, reacting to messages... |
+| **Message Content** | Yes | Needed for reading the text of messages. |
+| **Server Members** | Yes | The member list, finding people by name, listing a role's members, finding members two servers share... |
+
+The bot doesn't use the Presence intent.
+
+#### Discord permissions
+
+**Administrator** is the simplest permission to grant for the bot to work, and is fine for a test server. Without it, give the bot's role these permissions:
+
+| Permission | Usage |
+| --- | --- |
+| View Channels | Essentially everything. The bot must also be able to see every private category it works in. |
+| Send Messages, Send Messages in Threads | Replies, solve updates, mirrored messages, etc. |
+| Embed Links | BBN's responses are almost exclusively embeds. |
+| Attach Files | Channel archive outputs, downloaded sheets, etc. |
+| Read Message History | Archives, `~listpins`, `~watchcategoryhydra`, viewing replies to messages. |
+| Add Reactions | ✅ on success, and the ✅/❌ confirm prompts. |
+| Manage Channels | Creating, renaming, moving, sorting and deleting channels and categories (especially Hydra and Lion commands like `~mtahydra`, `~sortcat`, `~clonecat`, ...). |
+| Manage Roles | Role commands, changing perms (`~addroletochan`, `~clonecat`). The bot's own role must be **above** the role it wants to edit. |
+| Pin Messages, Manage Messages | **Pin Messages** for pinning and unpinning (`~pin`, `~pinme`, `~unpin`). **Manage Messages** for deleting its own messages, and deleting other people's messages for a few commands. |
+| Create Public Threads, Manage Threads | `~threadhydra`, `~forumhydra`, and archiving a thread or post when its puzzle moves to the archive. |
 
 ### Hosting on GCloud
 
@@ -282,8 +313,8 @@ sudo apt-get install postgresql-client-common postgresql-client
 - [Discord Role Management](./modules/discord_role_management) for managing roles and similar
 - [Error Logging](./modules/error_logging) for printing error logs
 - [Help](./modules/help) is an updated help command which automatically pulls docstrings for `~help`
-- [Hydra](./modules/hydra) is the **NEW AND IMPROVED** "Google Sheets-Discord" commands. Currently Work in progress.
-- [Lion](./modules/lion) is the "Google Sheets-Discord" commands currently used in every Puzzle Hunt.
+- [Hydra](./modules/hydra) is the current "Google Sheets-Discord" module.
+- [Lion](./modules/lion) is the old "Google Sheets-Discord" module.
 - [Lookup](./modules/lookup) for Nutrimatic and similar puzzle-hunt lookups
 - [Misc](./modules/misc) for misc. random (fun) commands
 - [Sheets](./modules/sheets) for working with Google Sheets during puzzlehunts

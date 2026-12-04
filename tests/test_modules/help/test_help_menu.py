@@ -306,7 +306,7 @@ async def test_wrapped_first_paragraph_is_kept_whole(helper):
     }
     summary = fields["catsummaryhydra"]
     assert summary.startswith("Collates all the notes")
-    assert summary.endswith("to work as expected.")
+    assert summary.endswith("forum posts of solved puzzles.")
     assert "\n" not in summary
     assert "summaryallowhydra" not in summary
 

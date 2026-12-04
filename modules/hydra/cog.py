@@ -50,6 +50,8 @@ class HydraCog(commands.Cog, name="Hydra"):
     async def roundhydra(self, ctx: commands.Context, round_name: str | None = None):
         """Sets or updates the round information on the Overview sheet. Passing no argument retrieves the current round.
 
+        The round is in the Overview's Round column (assumed to be C), on this channel's row.
+
         Permission Category : Solver Roles only.
         Usage: `~roundhydra` (retrieves current round)
         Usage: `~roundhydra "Round Name"` (sets round)
@@ -124,6 +126,8 @@ class HydraCog(commands.Cog, name="Hydra"):
         """Sets or updates the notes information on the Overview sheet. Passing no argument retrieves the current notes.
 
         Passing channel mentions retrieves the notes for each of those channels instead.
+
+        The notes are in the Overview's Notes column (assumed to be G), on the channel's row. `~catsummaryhydra` retrieves all the notes for every puzzle on the sheet.
 
         Permission Category : Solver Roles only.
         Usage: `~noteshydra` (retrieves current notes)
@@ -379,8 +383,10 @@ class HydraCog(commands.Cog, name="Hydra"):
     async def catsummaryhydra(self, ctx: commands.Context) -> None:
         """Collates all the notes on the overview sheet for each text channel, thread and forum post in the categories
         allowed for your roles. Silently skips archive categories, channels not on the overview, and archived
-        threads or forum posts of solved puzzles. The sheet will need to follow the Hydra requirements for this
-        to work as expected.
+        threads or forum posts of solved puzzles.
+
+        The notes come from the Overview's Notes column (assumed to be G). Each puzzle shows
+        the first 100 characters. Channels identified by ID in the hidden Channel ID column (assumed to be A).
 
         An admin must first allow a role in this channel with `~summaryallowhydra`.
         You get one summary merged across every allowed role you have. For each role it covers the non-archive
@@ -484,9 +490,10 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         Creates a new puzzle channel based on a template in the tethered GSheet. Template must be passed in.
 
-        Requires that the sheet has Overview following Hydra rules (FIXME).
+        Requires that the sheet's Overview follows the Hydra template.
         Requires that there is a template tab on the sheet with that name, for example passing "Acrostics" uses "Acrostics Template".
-        Requires that Template tab follows Hydra rules (Cell B4 must be used for answer).
+        Requires that the template tab has the puzzle name in A1, the link in B1 and the answer in B3, like the
+        plain Template tab.
 
         Permission Category : Solver Roles only.
         Usage: `~anychanhydra "Puzzle Name" "TemplateName"` (uses "TemplateName Template" from the sheet)
@@ -1484,7 +1491,7 @@ class HydraCog(commands.Cog, name="Hydra"):
     @commands.command(name="solvedishhydra")
     async def solvedishhydra(self, ctx: commands.Context, answer: str | None = None):
         """Sets the puzzle to solvedish and updates the sheet and channel name accordingly.
-        Records a new solved time on te Overview sheet.
+        Records a new solved time on the Overview sheet.
 
         Permission Category : Solver Roles only.
         Usage: `~solvedishhydra`
