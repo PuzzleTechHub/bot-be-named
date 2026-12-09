@@ -119,5 +119,10 @@ TAB_CHAN_NAME_LOCATION = "A1"  # puzzle name
 TAB_URL_LOCATION = "B1"  # puzzle link
 TAB_ANSWER_LOCATION = "B3"  # answer, next to the "Answer" label in A3
 
+# Meta tabs have this label in A4 and the meta's round in B4
+TAB_META_LABEL_LOCATION = "A4"
+TAB_META_ROUND_LOCATION = "B4"
+META_LABEL = "Round Meta is For"
+
 PUZZLE_UNLOCKED_TIMESTAMP_COLUMN = "I"
 PUZZLE_SOLVED_TIMESTAMP_COLUMN = "J"

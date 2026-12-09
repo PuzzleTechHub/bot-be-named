@@ -12,7 +12,7 @@ from nextcord.ext import commands
 import constants
 import database
 from modules.hydra import constants as hydra_constants
-from modules.hydra.hydra_utils import summary_utils
+from modules.hydra.hydra_utils import hunt_status, summary_utils
 from utils import (
     batch_update_utils,
     command_predicates,
@@ -477,6 +477,103 @@ class HydraCog(commands.Cog, name="Hydra"):
             await discord_utils.send_message(ctx, final_embed)
 
         await initial_message.delete()
+
+    @command_predicates.is_solver()
+    @commands.command(name="huntstatushydra")
+    async def huntstatushydra(
+        self, ctx: commands.Context, sheet_link: str | None = None
+    ) -> None:
+        """Shows the entire progress of the hunt. Includes the number of solved puzzles in each round, and whether its
+        meta is solved.
+
+        The rounds come from the Overview's Round column (assumed to be C). A puzzle is a meta if its tab has
+        "Round Meta is For" in A4, like the Meta Template tab, and the meta's round is in B4 (or in the Round
+        column if B4 is empty). Progress counts the round's other puzzles. "Not a puzzle" rows are left out.
+
+        A round can have several metas. A meta whose Round column names a different round than its B4 also
+        counts as a puzzle of that round, e.g. round metas listed under "Metas" for a meta-meta whose B4 is "Metas".
+
+        Meta solved? is ✅ when the round's metas are all solved, ⚠️ when every other puzzle in the round is
+        solved but a meta isn't, ❌ otherwise, and a `-` when the round has no meta. A count will appear for
+        rounds with several metas (e.g., ⚠️ 1/2).
+
+        Uses the sheet tethered here. You can link a sheet instead, e.g. a separate "All Puzzles" sheet if
+        you're solving a large hunt like MITMH.
+
+        (Note: Might not work for some hunt structures)
+
+        Permission Category : Solver Roles only.
+        Usage: `~huntstatushydra`
+        Usage: `~huntstatushydra <sheet_link>`
+        """
+        if sheet_link is None:
+            tether, _ = await asyncio.to_thread(
+                sheet_utils.find_channel_tether, ctx.channel
+            )
+            if tether is None:
+                await discord_utils.send_failure(
+                    ctx,
+                    f"{ctx.channel.mention} is not tethered to any Google sheet. "
+                    "You can link one: `~huntstatushydra <sheet_link>`",
+                )
+                return
+            sheet_link = tether.sheet_link
+        sheet_link = sheet_link.strip("<>")
+
+        spreadsheet = await asyncio.to_thread(
+            sheet_utils.get_sheet_from_key_or_link, self.gspread_client, sheet_link
+        )
+        if spreadsheet is None:
+            await discord_utils.send_failure(
+                ctx,
+                f"I can't open the sheet `{sheet_link}`. Is it a valid sheet with "
+                "permissions set to 'Anyone with the link can edit'?",
+            )
+            return
+
+        try:
+            rows, meta_rounds = await asyncio.to_thread(
+                hunt_status.read_hunt, spreadsheet
+            )
+            hunt = hunt_status.round_statuses(rows, meta_rounds)
+        except gspread.exceptions.WorksheetNotFound:
+            await discord_utils.send_failure(
+                ctx, f"The [sheet]({spreadsheet.url}) has no Overview tab."
+            )
+            return
+        except gspread.exceptions.IncorrectCellLabel:
+            await discord_utils.send_failure(
+                ctx,
+                f"The [sheet]({spreadsheet.url})'s Overview should hold the column letters of the puzzle "
+                "names in A1 and of the statuses in B1.",
+            )
+            return
+        except gspread.exceptions.APIError as e:
+            await sheet_utils.handle_gspread_error(ctx, e)
+            return
+
+        if not hunt.rounds:
+            await discord_utils.send_failure(
+                ctx,
+                f"There are no puzzles on the [sheet]({spreadsheet.url})'s Overview yet.",
+            )
+            return
+
+        embed = embed_utils.create_embed()
+        embed.add_field(
+            name="Hunt Status",
+            value=f"[{spreadsheet.title}]({spreadsheet.url})\n"
+            f"Puzzles solved: {hunt.solved}/{hunt.total}\n"
+            f"Metas solved: {hunt.metas_solved}/{hunt.metas_total}",
+            inline=False,
+        )
+        for i, block in enumerate(hunt_status.code_blocks(hunt.rounds)):
+            embed.add_field(
+                name="Summary" if i == 0 else "Summary (continued)",
+                value=block,
+                inline=False,
+            )
+        await discord_utils.send_message(ctx, embed)
 
     @command_predicates.is_solver()
     @commands.command(name="anychanhydra", aliases=["anyhydra"])
