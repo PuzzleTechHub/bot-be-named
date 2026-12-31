@@ -1,6 +1,7 @@
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock
 
+import nextcord
 import pytest
 
 import constants
@@ -61,6 +62,10 @@ async def test_downloadsheet_without_category_or_tether(cog):
     )
 
 
+def _discord_error(error, status):
+    return error(MagicMock(status=status, reason="reason"), "message")
+
+
 async def test_prune_tethers_removes_only_missing_channels(cog):
     category = FakeCategory(100, "GPH 1 Puzzles")
     channel = FakeChannel(201, "puzzle-1", category)
@@ -68,6 +73,7 @@ async def test_prune_tethers_removes_only_missing_channels(cog):
     guild = FakeGuild(categories=[category])
     guild.channels = [category, channel]
     guild.threads = [thread]
+    guild.fetch_channel = AsyncMock(side_effect=_discord_error(nextcord.NotFound, 404))
     cog.bot.guilds = [guild]
     for place_id in (100, 201, 300, 999, guild.id):
         add_tether(place_id, CHANNEL_SHEET)
@@ -78,6 +84,31 @@ async def test_prune_tethers_removes_only_missing_channels(cog):
     assert to_delete == [(guild.id, 999)]
     kept = {row.channel_or_cat_id for row in database.get_all_tethers()}
     assert kept == {100, 201, 300, 555, guild.id}
+    # Only asks Discord about the one it can't find itself
+    guild.fetch_channel.assert_awaited_once_with(999)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        [FakeThread(999, "archived", FakeChannel(201, "puzzle-1"))],
+        _discord_error(nextcord.Forbidden, 403),
+        _discord_error(nextcord.DiscordServerError, 503),
+        nextcord.InvalidData("unknown channel type"),
+    ],
+    ids=["archived thread", "no access", "Discord is down", "unknown type"],
+)
+async def test_prune_tethers_keeps_what_is_not_surely_deleted(cog, answer):
+    guild = FakeGuild()
+    guild.channels = []
+    guild.threads = []
+    guild.fetch_channel = AsyncMock(side_effect=answer)
+    cog.bot.guilds = [guild]
+    add_tether(999, CHANNEL_SHEET)
+
+    assert await cog.prune_tethers.coro(cog) == []
+
+    assert database.get_tether(999) is not None
 
 
 # Google calls and database queries run in worker threads, off the event loop
@@ -144,6 +175,7 @@ async def test_prune_tethers_off_the_event_loop(cog, monkeypatch):
     guild = FakeGuild()
     guild.channels = []
     guild.threads = []
+    guild.fetch_channel = AsyncMock(side_effect=_discord_error(nextcord.NotFound, 404))
     cog.bot.guilds = [guild]
     add_tether(999, CHANNEL_SHEET)
     calls = watch_threads(monkeypatch, database, "get_all_tethers", "delete_tether")

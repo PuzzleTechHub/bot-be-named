@@ -443,6 +443,19 @@ class SheetsCog(commands.Cog, name="Sheets"):
                 ),
             )
 
+    async def _is_deleted(self, guild: nextcord.Guild, channel_id: int) -> bool:
+        """Whether Discord says the channel or thread no longer exists. Archived threads do,
+        and so do channels the bot can't see. If Discord can't tell us, assume it exists."""
+        try:
+            await guild.fetch_channel(channel_id)
+        except nextcord.NotFound:
+            return True
+        except (nextcord.HTTPException, nextcord.InvalidData) as e:
+            logging_utils.print_with_timestamp(
+                f"Keeping tether at {guild.id} - {channel_id}, couldn't check it: {e}"
+            )
+        return False
+
     @loop(hours=12)
     async def prune_tethers(self):
         """Function which runs periodically to remove all tethers to channels which have been deleted"""
@@ -463,8 +476,10 @@ class SheetsCog(commands.Cog, name="Sheets"):
                 if chan != serv:
                     chan_cat_threads = serverguild.channels + serverguild.threads
                     chan_cat_threads_id = [x.id for x in chan_cat_threads]
-                    # All channels and threads currently active in the server, aka the bot can find it
-                    if chan not in chan_cat_threads_id:
+                    # The bot only knows about active threads, so ask Discord about the rest
+                    if chan not in chan_cat_threads_id and await self._is_deleted(
+                        serverguild, chan
+                    ):
                         to_delete.append((serv, chan))
 
         logging_utils.print_with_timestamp(

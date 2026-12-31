@@ -1,7 +1,6 @@
 import asyncio
 import heapq
 import re
-import shlex
 from collections import Counter
 
 import emoji
@@ -14,6 +13,7 @@ import database
 from modules.hydra import constants as hydra_constants
 from modules.hydra.hydra_utils import hunt_status, summary_utils
 from utils import (
+    argument_utils,
     batch_update_utils,
     command_predicates,
     discord_utils,
@@ -598,11 +598,18 @@ class HydraCog(commands.Cog, name="Hydra"):
         Usage: `~anychanhydra PuzzleName "Square" "http://www.linktopuzzle.com" "Some notes here"` (with notes)
         Usage: `~anychanhydra "Puzzle Name" "Template"` (uses the plain "Template" tab)
         """
-        arg_list = shlex.split(args)
+        try:
+            arg_list = argument_utils.split_arguments(args)
+        except ValueError as e:
+            arg_list = []
+            parse_error = f" ({e})"
+        else:
+            parse_error = ""
+
         if len(arg_list) < 2 or len(arg_list) > 4:
             await discord_utils.send_failure(
                 ctx,
-                "Invalid arguments. Usage: `~anychanhydra [puzzle name] [template name] [puzzle url (optional)] [notes (optional)]`",
+                f"Invalid arguments{parse_error}. Usage: `~anychanhydra [puzzle name] [template name] [puzzle url (optional)] [notes (optional)]`",
             )
             return
 
@@ -631,7 +638,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         """Shared body of the thread, forum, meta and tab-only hydra commands.
         args is `"Puzzle Name" ["url"] ["notes"]`."""
         try:
-            arg_list = shlex.split(args)
+            arg_list = argument_utils.split_arguments(args)
         except ValueError as e:
             arg_list = []
             parse_error = f" ({e})"
@@ -818,6 +825,7 @@ class HydraCog(commands.Cog, name="Hydra"):
         "B Puzzle" "http://linktobpuzzle.com"
         3rdPuzzle
         4thPuzzle "http://link.com" "Some notes here"
+        "The \\"Fifth\\" Puzzle"
         """
 
         embed = embed_utils.create_embed()
@@ -837,7 +845,7 @@ class HydraCog(commands.Cog, name="Hydra"):
 
         for line in lines:
             try:
-                parts = shlex.split(line)
+                parts = argument_utils.split_arguments(line)
             except ValueError as e:
                 embed.add_field(
                     name="Failed",
