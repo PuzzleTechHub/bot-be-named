@@ -189,12 +189,12 @@ The bot doesn't use the Presence intent.
 
 ### Hosting on GCloud
 
-This guide sets up a private copy of Bot Be Named (BBN) on Google Cloud, for teams who want their own bot instance, covering how to make a small VM, install the bot and start it. Our instance of the bot (The Mathemagicians) is hosted with Google Cloud.
+This guide sets up a private copy of Bot Be Named (BBN) on Google Cloud, for teams who want their own bot instance, covering how to make a small VM, install the bot and start it. The public instance of BBN is hosted with Google Cloud.
 
 There are two sections, so follow the one for your team:
 
 - **[For any team](#for-any-team)** is the full setup guide from scratch.
-- **[For The Mathemagicians](#for-the-mathemagicians)** is a guide for tech to run a private BBN for MIT Mystery Hunt.
+- **[For The Mathemagicians](#for-the-mathemagicians)** is a guide for tech to run a private BBN from the public instance.
 
 It is suggested you read the guide in its entirety before you start. Commands in this guide are to be done in an SSH window in the VM unless otherwise noted. Commands starting with `~` go in Discord.
 
@@ -223,20 +223,7 @@ These are Google's prices in US dollars for Iowa (`us-central1`) in January 2027
 
 It may cost much less. Google's [free tier](https://docs.cloud.google.com/free/docs/free-cloud-features) gives each billing account one `e2-micro` VM and 30 GB of standard disk a month in `us-west1`, `us-central1` and `us-east1`. Beware that if you already have a VM there, it may be using that up, so making a new VM would cost the full amount. Also note that a stopped VM still pays for its disk, while a deleted one stops charging you.
 
-###### `e2-small` for more memory
-
-An `e2-small` has 2 GB of memory instead of 1 GB, and twice the steady CPU. It's worth it for archiving big channels and extra headroom, but the free tier won't include this.
-
-|  | One week | Full month |
-| --- | --- | --- |
-| `e2-small` VM | $2.81 | $12.23 |
-| External IP address | $0.84 | $3.65 |
-| 20 GB standard disk | $0.18 | $0.80 |
-| **Total** | **$3.84** | **$16.68** |
-
-You can start on `e2-micro` and switch later (and vice versa). Stop the VM, press **Edit**, change the machine type and start it again.
-
-Other `e2` tiers and VM types (e.g., `c4`) are available.
+Other `e2` tiers and VM types (e.g., `c4`) are available. You can start on `e2-micro` and switch later (and vice versa). Stop the VM, press **Edit**, change the machine type and start it again.
 
 ##### Part 1: Create the VM
 
@@ -395,7 +382,7 @@ Use a test server that doesn't have the public BBN, otherwise both bots will ans
 
 **If the public BBN is in your server, kicking it deletes that server's tethers, solver roles, custom commands and prefix from its database.** Write down anything you want to keep first. Your sheets and channels aren't touched.
 
-1. Kick the public BBN from your server, so the two bots don't both answer `~` commands.
+1. Kick the public BBN from your server, so the two bots don't both answer `~` commands, or use `~setprefix`.
 2. Invite your bot. Drag its role above every role it has to manage, and give it access to your private categories.
 3. Set the bot to start whenever the VM does.
 
@@ -482,7 +469,7 @@ Check logs for passwords before you share them. If you're stuck, ask in the BBN 
    sudo systemctl disable --now bbn
    ```
 
-2. Kick it from your server, and invite the public BBN back.
+2. Kick it from your server, and invite the public BBN back (if you want to keep the private instance, change its prefix with `~setprefix`).
 3. In the VM list, tick `bbn-private` and press **Delete**. This also deletes its disk and the credentials on it, and can't be undone. This stops the billing.
 4. Delete the service account's key in Google Cloud. You can make a new one next time.
 
