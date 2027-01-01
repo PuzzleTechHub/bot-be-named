@@ -548,5 +548,13 @@ class LionCog(commands.Cog, name="Lion"):
         )
 
 
+async def lion_deprecated(ctx: commands.Context):
+    await discord_utils.send_failure(ctx, "Lion is deprecated for Mystery Hunt 2027")
+
+
 def setup(bot):
-    bot.add_cog(LionCog(bot))
+    cog = LionCog(bot)
+    # Replacing invoke skips the permission checks and arguments, and keeps ~help the same
+    for command in cog.get_commands():
+        command.invoke = lion_deprecated
+    bot.add_cog(cog)
