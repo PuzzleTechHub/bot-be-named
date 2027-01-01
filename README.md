@@ -189,94 +189,439 @@ The bot doesn't use the Presence intent.
 
 ### Hosting on GCloud
 
-Once you have the bot running and basic commands (like `~help`) run properly, you can host it externally. Our instance of the bot is [hosted on Google Cloud Console](https://console.cloud.google.com/welcome).
+This guide sets up a private copy of Bot Be Named (BBN) on Google Cloud, for teams who want their own bot instance, covering how to make a small VM, install the bot and start it. Our instance of the bot (The Mathemagicians) is hosted with Google Cloud.
 
-To install BBN on GCloud, the full instructions is as follows.
+There are two sections, so follow the one for your team:
 
-#### Python
+- **[For any team](#for-any-team)** is the full setup guide from scratch.
+- **[For The Mathemagicians](#for-the-mathemagicians)** is a guide for tech to run a private BBN for MIT Mystery Hunt.
 
-First, make sure you have the correct version of python. If not, install it.
+It is suggested you read the guide in its entirety before you start. Commands in this guide are to be done in an SSH window in the VM unless otherwise noted. Commands starting with `~` go in Discord.
+
+#### For any team
+
+##### Before you start
+
+You need:
+
+- A Google account, and a [Google Cloud project](https://console.cloud.google.com/) with billing turned on.
+- **Manage Server** in your team's Discord server.
+- A second Discord server to test in, because some steps must be done before you kick the public BBN. If your hunt server has never used the public BBN, you can skip this and add your private bot straight to the hunt server.
+
+Your bot will need its own database, and you'll set up tethers, solver roles and custom commands again.
+
+###### Cost
+
+These are Google's prices in US dollars for Iowa (`us-central1`) in January 2027, before tax.
+
+|  | One week | Full month |
+| --- | --- | --- |
+| `e2-micro` VM | $1.41 | $6.11 |
+| External IP address | $0.84 | $3.65 |
+| 20 GB standard disk | $0.18 | $0.80 |
+| **Total** | **$2.43** | **$10.56** |
+
+It may cost much less. Google's [free tier](https://docs.cloud.google.com/free/docs/free-cloud-features) gives each billing account one `e2-micro` VM and 30 GB of standard disk a month in `us-west1`, `us-central1` and `us-east1`. Beware that if you already have a VM there, it may be using that up, so making a new VM would cost the full amount. Also note that a stopped VM still pays for its disk, while a deleted one stops charging you.
+
+###### `e2-small` for more memory
+
+An `e2-small` has 2 GB of memory instead of 1 GB, and twice the steady CPU. It's worth it for archiving big channels and extra headroom, but the free tier won't include this.
+
+|  | One week | Full month |
+| --- | --- | --- |
+| `e2-small` VM | $2.81 | $12.23 |
+| External IP address | $0.84 | $3.65 |
+| 20 GB standard disk | $0.18 | $0.80 |
+| **Total** | **$3.84** | **$16.68** |
+
+You can start on `e2-micro` and switch later (and vice versa). Stop the VM, press **Edit**, change the machine type and start it again.
+
+Other `e2` tiers and VM types (e.g., `c4`) are available.
+
+##### Part 1: Create the VM
+
+Open the [VM list](https://console.cloud.google.com/compute/instances) in your project, and turn on the Compute Engine API if it asks. Press **Create instance**, set the options below and leave the rest as they are. Then press **Create**.
+
+| Setting | Value |
+| --- | --- |
+| Name | Anything works, we will use `bbn-private` |
+| Region | The place closest to the most solvers, we will use `us-central1` |
+| Machine type | Chosen from above, e.g., `e2-micro` |
+| Operating system | Debian GNU/Linux 12 (bookworm), x86/64 |
+| Boot disk | Standard persistent disk, 20 GB |
+| Firewall | Leave HTTP and HTTPS unticked |
+
+When it's running, press **SSH** next to it. A terminal popup opens which gives you direct access to the VM. Run every command in this guide there, unless otherwise stated. You don't need an SSH key.
+
+##### Part 2: Install the bot
+
+Run these one block at a time.
+
+1. Add 2 GB of swap, because 1 GB of RAM is rather tight for `e2-micro` (larger tiers can skip this).
+
+   ```bash
+   # Make a 2 GB swap file and turn it on
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   # Keep it on after a reboot
+   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+   ```
+
+2. Install the system packages, and make a `bbn` user for the bot to run as.
+
+   ```bash
+   sudo apt-get update && sudo apt-get install -y git nano python3-venv libicu72
+   sudo useradd --create-home --home-dir /opt/bbn --shell /bin/bash bbn
+   ```
+
+3. Download the bot and install what it needs, including Python 3.12 and the archive tool. To run your own fork, see [Running your own fork](#running-your-own-fork) first, and look at the table below the code block.
+
+   ```bash
+   # Run everything up to EOF as the bbn user, and stop if a step fails
+   sudo -iu bbn bash <<'EOF'
+   set -e
+
+   # Download the bot's code
+   git clone --branch main https://github.com/PuzzleTechHub/bot-be-named.git
+
+   # Install uv, which can download Python 3.12
+   python3 -m venv uv-venv
+   uv-venv/bin/pip install uv
+
+   # Set up Python 3.12 and the packages the bot needs
+   uv-venv/bin/uv venv --python 3.12 bot-be-named/venv
+   uv-venv/bin/uv pip install --python bot-be-named/venv/bin/python -r bot-be-named/requirements.txt
+
+   # Install the archive tool
+   cd bot-be-named
+   venv/bin/python scripts/install_dce.py
+
+   # Create the settings file, to fill in during part 3
+   cp .env.template .env
+   EOF
+   ```
+
+To run different code, change the branch name and repo URL in the `git clone` part of that command, and leave the rest as it is. You can obtain the repo URL by navigating to its page on GitHub, pressing the green "Code" button, pressing HTTPS and copying the URL. Replace `my-branch` with your branch.
+
+| Code to be run | Use this `git clone` part |
+| --- | --- |
+| `main` from the BBN repo | `git clone --branch main https://github.com/PuzzleTechHub/bot-be-named.git` |
+| `main` from your fork | `git clone --branch main https://github.com/YOUR-NAME/bot-be-named.git` |
+| A branch of your fork | `git clone --branch my-branch https://github.com/YOUR-NAME/bot-be-named.git` |
+
+4. Set the bot up as a service. This won't start it.
+
+   ```bash
+   # Write everything up to EOF into the service file
+   sudo tee /etc/systemd/system/bbn.service > /dev/null <<'EOF'
+   [Unit]
+   Description=Bot Be Named (private)
+   # Wait for the network before starting
+   Wants=network-online.target
+   After=network-online.target
+
+   [Service]
+   # Run the bot as the bbn user, from its own folder
+   User=bbn
+   WorkingDirectory=/opt/bbn/bot-be-named
+   ExecStart=/opt/bbn/bot-be-named/venv/bin/python bot.py
+   # Show log lines straight away
+   Environment=PYTHONUNBUFFERED=1
+   # If the bot crashes, start it again after 10 seconds
+   Restart=always
+   RestartSec=10
+
+   [Install]
+   # Start when the VM does, once you enable the service in part 5
+   WantedBy=multi-user.target
+   EOF
+
+   # Tell the VM about the new service
+   sudo systemctl daemon-reload
+   ```
+
+##### Part 3: Add the credentials
+
+The [setup steps](#before-you-start) earlier in this README explain how to make each one. Don't post them or commit them to GitHub.
+
+| You need | How to get it |
+| --- | --- |
+| Discord bot token and your user ID | [Setup step 2](#2-create-the-discord-bot) |
+| Google service account (`client_secret.json`). Download it onto your machine. | [Setup step 3](#3-create-the-google-service-account) |
+| Database address | [Setup step 4](#4-set-up-a-database), option A. Choose **Session Pooler**, because a new VM doesn't have IPv6 |
+
+1. Open the settings file. Fill in `DISCORD_TOKEN`, `BOT_OWNER_DISCORD_ID` and `DATABASE_URL`. [Setup step 5](#5-fill-in-env) explains the lines. Save with Ctrl+O and Enter, then close with Ctrl+X.
+
+   ```bash
+   sudo -u bbn nano /opt/bbn/bot-be-named/.env
+   ```
+
+2. Name your Google key file `client_secret.json` on your machine. Press **Upload file** at the top of the SSH window and choose it, then move it into place.
+
+   ```bash
+   sudo install -o bbn -g bbn -m 600 ~/client_secret.json /opt/bbn/bot-be-named/ && rm ~/client_secret.json
+   ```
+
+###### Sheet sharing
+
+You can either set every hunt sheet you'll use to "Anyone with the link" can edit, or you can share every hunt sheet with the service account as an **Editor**. This shows the service account's email address:
 
 ```bash
-# Example instructions for GCloud / Debian systems - How to install Python 3.12.3
-# Following instructions on https://cloudcone.com/docs/article/how-to-install-python-3-10-on-debian-11/
-sudo apt update
-sudo apt install build-essential zlib1g-dev libncurses5-dev libgdbm-dev libnss3-dev libssl-dev libreadline-dev libffi-dev libsqlite3-dev wget libbz2-dev
-wget https://www.python.org/ftp/python/3.12.3/Python-3.12.3.tgz
-tar -xvf Python-3.12.3.tgz
-cd Python-3.12.3
-sudo apt install pkg-config libgdbm-dev liblzma-dev tk-dev uuid-dev
-sudo ./configure --enable-optimizations --prefix=/opt/python3.12
-# or sudo ./configure --enable-optimizations --prefix=/opt/python3.12
-# not sure what prefix does here
-sudo make -j$(nproc)
-sudo make altinstall
-
-#Confirm if python is installed / what version it is
-python3.12 --version
+sudo grep client_email /opt/bbn/bot-be-named/client_secret.json
 ```
 
-#### Aliasing
-Depending on the system, you may want to also [alias](https://stackoverflow.com/questions/35435517/creating-an-alias-for-python3 for that) for simplicity, for example to point `python` to `python3.12`
+##### Part 4: Test it
 
-If so, replace `python3.12 bot.py` in the BBN instructions to `python bot.py` or similar.
+Use a test server that doesn't have the public BBN, otherwise both bots will answer. If your server hasn't used BBN before, feel free to skip the test server, and add your bot directly to the hunt server. If your server has BBN in it right now, **do not kick it yet.**
 
-#### Other installations
+1. Invite your bot with the install link from [setup step 2](#2-create-the-discord-bot). It needs [these permissions](#discord-permissions).
+2. Start it.
+
+   ```bash
+   sudo systemctl start bbn
+   ```
+
+3. Check the log. It should say that your bot has connected to your test server.
+
+   ```bash
+   sudo journalctl -u bbn -n 50 --no-pager
+   ```
+
+4. Give yourself a solver role with `~addperm Solver @role`, then try the commands below with a copy of your sheet. There are similar steps in [Common commands to test the bot](#7-common-commands-to-test-the-bot).
+   - `~chantether <sheet link>` and `~showtether`
+   - `~chanhydra "Test Puzzle"` and `~threadhydra "Test Thread"`
+   - `~solvedhydra "ANSWER"` and `~mtahydra`
+
+##### Part 5: Adding it to your hunt server
+
+**If the public BBN is in your server, kicking it deletes that server's tethers, solver roles, custom commands and prefix from its database.** Write down anything you want to keep first. Your sheets and channels aren't touched.
+
+1. Kick the public BBN from your server, so the two bots don't both answer `~` commands.
+2. Invite your bot. Drag its role above every role it has to manage, and give it access to your private categories.
+3. Set the bot to start whenever the VM does.
+
+   ```bash
+   sudo systemctl enable --now bbn
+   ```
+
+4. Run `~help`. You should get exactly one reply.
+5. Set up your noted solver roles, tethers and custom commands.
+
+The same rule applies to your own bot: if you kick it while it's running, it deletes that server's data. To remove it for a while and keep the data, stop it first with `sudo systemctl stop bbn`.
+
+##### Running your own fork
+
+To make your own changes, [fork BBN](https://github.com/PuzzleTechHub/bot-be-named/fork) first. A fork is your team's own copy of the code. It's still public on GitHub, so never commit secrets to it. You can also run your fork's `main` without changing anything.
+
+Run this section's commands on your own computer, using your fork's URL. To get the URL, open your fork on GitHub, click the green **Code** button, then **HTTPS**, and copy the link.
+
+The steps below put your changes on a branch and run the VM from that branch. Committing to `main` is also fine.
+
+1. Download your fork and make the branch.
+
+   ```bash
+   git clone https://github.com/YOUR-NAME/bot-be-named.git
+   cd bot-be-named
+   git switch -c my-branch # my-branch is an example, any name is okay. Skip this command if you want to commit to main
+   ```
+
+2. Make your changes, then commit the files you changed.
+
+   ```bash
+   git add modules/lion/cog.py
+   git commit -m "Say what you changed"
+   ```
+
+3. Push the branch. If you committed to `main`, change `my-branch` to `main` here and in step 4.
+
+   ```bash
+   git push -u origin my-branch
+   ```
+
+4. In part 2, step 3, change the start of the command to use your fork and branch.
+
+   ```bash
+   git clone --branch my-branch https://github.com/YOUR-NAME/bot-be-named.git
+   ```
+
+Never commit `.env` or `client_secret.json`. Git already ignores both.
+
+##### Updating the bot
+
+This gets the latest code from the branch/fork your VM is using, then restarts the bot.
 
 ```bash
-#Now that you have python, install pip and git if you don't have them already
-#Most systems do have both, but not GCloud
-sudo apt-get update
-sudo apt install -y pip git
-# Now we install postgres, pre-commit, and virtualenv (Assuming you use it)
-sudo apt install -y postgresql-client-common postgresql-client virtualenv pre-commit
+# Get the latest code, then install any new packages
+sudo -iu bbn bash -c 'cd bot-be-named && git pull --ff-only && ~/uv-venv/bin/uv pip install --python venv/bin/python -r requirements.txt'
+
+# Restart the bot so it uses them
+sudo systemctl restart bbn
 ```
 
-#### First time installations
+Changes to `main` don't reach your branch/fork until you merge them in.
 
-Everything else we have can now be handled by pip.
+##### If something breaks
+
+| Problem | What to do |
+| --- | --- |
+| The bot is stuck or offline | `sudo systemctl restart bbn` |
+| You need to see the error | `sudo journalctl -u bbn -n 50 --no-pager` |
+| The log says `PrivilegedIntentsRequired` | Turn on both intents in [setup step 2](#2-create-the-discord-bot) |
+| The log says "Network is unreachable" | Use the Session Pooler address for `DATABASE_URL` |
+| It can't connect to a Supabase database that used to work | Free projects pause when they aren't used. Restore yours in the Supabase dashboard |
+| It can't open a sheet | Share that sheet with the address from part 3 as an Editor or let anyone with the link edit |
+| Every command gets two replies | The public BBN is still in the server, or a second copy of your bot is running |
+| It's slow or keeps restarting | Check the memory with `free -m`. If it's full, stop the VM, and restart it. Consider upgrading the machine type to `e2-small`. |
+
+Check logs for passwords before you share them. If you're stuck, ask in the BBN Discord.
+
+##### Switching back
+
+1. Stop the bot.
+
+   ```bash
+   sudo systemctl disable --now bbn
+   ```
+
+2. Kick it from your server, and invite the public BBN back.
+3. In the VM list, tick `bbn-private` and press **Delete**. This also deletes its disk and the credentials on it, and can't be undone. This stops the billing.
+4. Delete the service account's key in Google Cloud. You can make a new one next time.
+
+Your bot's data stays in your database, so it's there next time if you keep the Supabase project.
+
+#### For The Mathemagicians
+
+This is a guide for future tech to boot our private instance of the bot for MIT Mystery Hunt. We swap the public BBN in our hunt server for a private bot. It runs on its own VM, from its own branch of the BBN repo, so we can add ad hoc features without affecting anyone else.
+
+|  | Public bot | Private bot |
+| --- | --- | --- |
+| VM | `bbn` | `bbn-private` |
+| Branch | `main` | For the upcoming hunt as of writing it is [`mh27`](https://github.com/PuzzleTechHub/bot-be-named/tree/mh27) |
+| Database | Prod | Also prod |
+| Updates | Automatic on every push to `main` | By hand |
+
+**Never kick either bot from a server while it's running.** Since both bots share the same database, any of them that get kicked deletes our server's tethers, roles and custom commands from the database. Stop the bot before kicking it.
+
+##### Step 1: Make the branch
+
+`mh27` already exists, so skip this for Mystery Hunt 2027. For future Mystery Hunts, simply change the branch name created below. You need push access to the BBN repo.
 
 ```bash
-#Clone the bot locally
+# Start from the latest main
 git clone https://github.com/PuzzleTechHub/bot-be-named.git
 cd bot-be-named
-#Technically optional, but using virtualenv is usually a good idea
-virtualenv venv -p=3.12
-source venv/bin/activate
-#This installs all the python dependancies the bot needs
-pip install -r requirements.txt && pre-commit install
+git switch -c mh27
 
-#Now Do .env stuff here. See above instructions for what to do
-cp .env.template .env
-nano .env
-#Here - edit your .env file
+# Make your changes, then commit the files you changed, for example here, we prevent lion commands from being used
+git add modules/lion/cog.py
+git commit -m "Say what you changed"
 
-#Test that your bot successfully runs!
-python3.12 bot.py
+# Push the branch. This doesn't affect the public bot
+git push -u origin mh27
 ```
 
-#### Every other run on GCloud
+##### Step 2: Set up the VM
 
-Now that the bot is setup and successfully runs, you can keep it running from GCloud Console with something simple, like
+Follow [part 1](#part-1-create-the-vm), [part 2](#part-2-install-the-bot) and [part 3](#part-3-add-the-credentials) of the guide above, with these changes:
+
+- **Part 1:** name the VM `bbn-private`, and make it in The Mathemagicians project.
+- **Part 2, step 3:** change the `git clone` line to use our branch:
+
+  ```bash
+  git clone --branch mh27 https://github.com/PuzzleTechHub/bot-be-named.git
+  ```
+
+- **Part 3, step 1:** copy the public bot's `.env` as shown below, instead of filling in a blank one. Then carry on from step 2 there. Don't make a new bot or database.
+
+###### Copy `.env` from the public bot
+
+This file holds the public bot's secrets, so ask Tim before you copy it.
+
+1. Open an SSH window for `bbn`, and put a copy of the file in your home folder. The public bot has to be running for this to work.
+
+   ```bash
+   sudo install -m 600 -o "$USER" /proc/$(systemctl show bbn -p MainPID --value)/cwd/.env ~/prod.env && echo ~/prod.env
+   ```
+
+2. Press **Download file** at the top of the SSH window, and enter the path that the Step 1 command printed.
+3. Open an SSH window for `bbn-private`. Press **Upload file** and choose `prod.env`, then move it into place.
+
+   ```bash
+   sudo install -o bbn -g bbn -m 600 ~/prod.env /opt/bbn/bot-be-named/.env && rm ~/prod.env
+   ```
+
+4. Still on `bbn-private`, open the file and change `DISCORD_TOKEN` to the private bot's token, which our tech team has. **Don't skip this**, or a second copy of the public bot will start and answer every command twice. Leave `DATABASE_URL` as it is.
+
+   ```bash
+   sudo -u bbn nano /opt/bbn/bot-be-named/.env
+   ```
+
+5. Delete `prod.env` from your computer, and use this command to delete it from `bbn`:
+
+   ```bash
+   rm ~/prod.env
+   ```
+
+##### Step 3: Test it
+
+Follow [part 4](#part-4-test-it) in a server the public bot isn't in. Then stop the private bot until you're ready to switch:
+
 ```bash
-cd bot-be-named
-source venv/bin/activate
-# nohup allows the bot to run while you close the SSH window, and also pastes log in a convenient spot.
-# You can use soemthing simpler than nohup if you like!
-nohup python3.12 bot.py "This is BBN running" &
-#That message is not necessary, I just like to include one when running
-deactivate
+sudo systemctl stop bbn
 ```
 
-If necessary, kill the previous instance of the bot running, with something like
+##### Step 4: Switch over
+
+This takes the public bot offline in every server for a few minutes. Nobody should push to `main` until step 3 below is done, because pushing restarts the public bot.
+
+Open an SSH window for each VM. The service is called `bbn` on both, so check the VM's name in the prompt before every command.
+
+1. On `bbn`, stop the public bot. The second command must say `inactive`.
+
+   ```bash
+   sudo systemctl stop bbn
+   systemctl is-active bbn
+   ```
+
+2. Kick the public bot from TM.
+3. On `bbn`, start the public bot again for everyone else.
+
+   ```bash
+   sudo systemctl start bbn
+   ```
+
+4. Invite the private bot. Drag its role above every role it has to manage, and give it permissions similar to [the ones listed above](#discord-permissions).
+5. On `bbn-private`, start the private bot and set it to start whenever the VM does.
+
+   ```bash
+   sudo systemctl enable --now bbn
+   ```
+
+6. Run `~help` and `~showtether`. Each should get exactly one reply.
+
+##### Updating the private bot
+
+Push your changes to `mh27`, then follow [Updating the bot](#updating-the-bot) on `bbn-private`. Changes to `main` don't reach `mh27` until you merge them in. To do that, run these on your own computer first:
+
 ```bash
-#Search for process id of the bot
-#Find the respective line that's giving you the actual run of the bot right now. The first number is your pid
-ps aux | grep "python"
-#Now kill the process using the pid
-kill 000000000000000
-#Now you can start a new instance of the bot
+git switch mh27
+git pull
+git merge origin/main
+git push
 ```
+
+##### After Mystery Hunt
+
+1. On `bbn-private`, stop the private bot. The second command must say `inactive`.
+
+   ```bash
+   sudo systemctl disable --now bbn
+   systemctl is-active bbn
+   ```
+
+2. Kick the private bot from the hunt server.
+3. Invite the public bot back, and run `~reloaddatabasecache` so it picks up the changes made during hunt.
+4. In the VM list, tick `bbn-private` and press **Delete**. This can't be undone, and don't delete production. Check twice.
+5. Delete the service account key you made for this VM in Google Cloud.
 
 ### Hosting on Fly.io
 
