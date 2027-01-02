@@ -96,6 +96,84 @@ def test_split_embed_long_fields():
     _assert_within_discord_limits(embeds)
 
 
+def _field_pieces(value):
+    """The pieces split_embed makes of one long field."""
+    embed = nextcord.Embed(description="")
+    embed.add_field(name="Field", value=value, inline=False)
+    embeds = embed_utils.split_embed(embed)
+    _assert_within_discord_limits(embeds)
+    return [field.value for e in embeds for field in e.fields]
+
+
+def test_split_embed_reopens_code_block():
+    names = [f"@user_name_{i}" for i in range(300)]
+    pieces = _field_pieces(f"```{' '.join(names)}```")
+    assert len(pieces) > 2
+    for piece in pieces:
+        assert piece.startswith("```")
+        assert piece.endswith("```")
+        assert piece.count("```") == 2
+    # No name is lost or cut in half
+    assert " ".join(piece.strip("`") for piece in pieces).split() == names
+
+
+def test_split_embed_keeps_code_block_language():
+    lines = [f"print({i})" for i in range(200)]
+    pieces = _field_pieces("```py\n" + "\n".join(lines) + "\n```")
+    assert len(pieces) > 1
+    assert all(p.startswith("```py\n") and p.endswith("\n```") for p in pieces)
+
+
+@pytest.mark.parametrize("padding", range(40))
+def test_split_embed_cuts_between_lines(padding):
+    """Wherever the limit lands, each `name` - `@owner` line stays whole."""
+    lines = [f"`Some server name {i}` - `@owner{i}`" for i in range(56)]
+    pieces = _field_pieces("x" * padding + "\n" + "\n".join(lines))
+    assert len(pieces) > 1
+    assert "".join(pieces).split("\n")[1:] == lines
+    for piece in pieces[:-1]:
+        assert piece.endswith("\n")
+
+
+@pytest.mark.parametrize("padding", range(20))
+def test_split_embed_avoids_inline_code(padding):
+    """Without line breaks, the cut goes between the names and not inside one."""
+    value = "x" * padding + " " + " ".join(["`two words`"] * 200)
+    pieces = _field_pieces(value)
+    assert "".join(pieces) == value
+    assert all(piece.count("`") % 2 == 0 for piece in pieces)
+
+
+def test_split_embed_reopens_long_inline_code():
+    pieces = _field_pieces(f"Added `{'word ' * 500}end`")
+    assert len(pieces) > 2
+    assert all(piece.count("`") == 2 for piece in pieces)
+
+
+@pytest.mark.parametrize("length", range(990, 1010))
+def test_split_embed_no_empty_code_block(length):
+    """A block that ends around the limit doesn't leave an empty block behind."""
+    for piece in _field_pieces(f"```\n{'a' * length} \n```"):
+        assert piece.strip("`\n ")
+        assert piece.count("```") == 2
+
+
+def test_split_embed_no_blank_piece():
+    assert _field_pieces("a" * 999 + " \n ") == ["a" * 999 + " "]
+
+
+def test_split_embed_without_spaces():
+    assert _field_pieces("a" * 2500) == ["a" * 1000, "a" * 1000, "a" * 500]
+
+
+def test_split_embed_reopens_code_block_in_description():
+    embed = nextcord.Embed(title="Title", description=f"```{'word ' * 900}```")
+    embeds = embed_utils.split_embed(embed)
+    assert len(embeds) == 3
+    assert all(e.description.count("```") == 2 for e in embeds)
+    _assert_within_discord_limits(embeds)
+
+
 def test_split_embed_short_embed_unchanged():
     embed = nextcord.Embed(title="Title", description="Short", color=0x123456)
     embed.add_field(name="Field", value="Value", inline=True)
