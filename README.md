@@ -9,7 +9,7 @@
   - [Acknowledgements](#acknowledgements)
   - [Contributing/Issues](#contributingissues)
 
-## What is Bot-Be-Named
+# What is Bot-Be-Named
 
 A Discord bot that interoperates with Google Sheets to smoothen solving puzzle hunts.
 
@@ -17,7 +17,7 @@ If you would like to add our instance of Bot-Be-Named to your server, please see
 
 Bot-Be-Named is currently set up with our own configurations and environment variables, so might have assumptions that don't work for you. Please contact us if you need **a Bot invite link**, or to set up your own fork/instance of the bot.
 
-## Inviting the Bot to your server
+# Inviting the Bot to your server
 
 - Join the bot's discord server at `discord (dot) gg / x8f2ywHUky`
 
@@ -27,13 +27,13 @@ Bot-Be-Named is currently set up with our own configurations and environment var
 
 - In case of any problems, message us on discord or [open a new issue on Github](https://github.com/PuzzleTechHub/bot-be-named/issues/new)
 
-## How to install your own instance
+# How to install your own instance
 
-### Running your own Bot Be Named for contributing
+## Running your own Bot Be Named for contributing
 
 Welcome! Once you've followed these instructions, you should be good to start contributing.
 
-#### Before you start
+### Before you start
 
 | You need | Cost |
 | --- | --- |
@@ -46,7 +46,7 @@ Welcome! Once you've followed these instructions, you should be good to start co
 
 Be sure to not commit `.env` or `client_secret.json`. Both are already in `.gitignore`.
 
-#### 1. Clone the repo and install requirements
+### 1. Clone the repo and install requirements
 
 Try not to clone the repo in a cloud storage directory.
 
@@ -75,7 +75,7 @@ Debian and Ubuntu spit the venv/pip support into separate packages, so if creati
 
 You'll fill in `.env` in step 5. This file stores all environment variables and is used by the file which is used by [python-dotenv](https://github.com/theskumar/python-dotenv) package. Depending on your setup, you may have another way of loading environment variables.
 
-#### 2. Create the Discord bot
+### 2. Create the Discord bot
 
 1. Go to the [Discord Developer Portal](https://discord.com/developers/applications), and make a **New Application**.
 2. Open the **Bot** tab. Click **Reset Token**, copy the token and save it. You'll need it later. If you forget the token, reset and copy the new one.
@@ -84,7 +84,7 @@ You'll fill in `.env` in step 5. This file stores all environment variables and 
 5. Open the install link, pick your test server and authorise it. Don't worry, the bot will appear offline, until Step 6.
 6. In Discord (not the Developer Portal), turn on **Developer Mode** (User Settings -> Advanced), right-click your own name and **Copy User ID**. That's `BOT_OWNER_DISCORD_ID`.
 
-#### 3. Create the Google service account
+### 3. Create the Google service account
 
 BBN edits its sheets through a service account: essentially its own email and credentials. Use a personal account while logged in to Google Cloud.
 
@@ -95,7 +95,7 @@ BBN edits its sheets through a service account: essentially its own email and cr
 5. Rename it to `client_secret.json` and put it in the root of your `bot-be-named` folder, next to `bot.py`.
 6. Copy the `client_email` from that file (it ends in `iam.gserviceaccount.com`). Your tests sheet must give this email **Editor** permissions, the same way you'd share with a person, or you can set the sheet's general access to "Anyone with the link" as Editor.
 
-#### 4. Set up a database
+### 4. Set up a database
 
 Pick one. The bot creates its tables on first start, so an empty database is all you need.
 
@@ -113,7 +113,7 @@ docker run --name bbn-db -e POSTGRES_PASSWORD=bbn -p 5432:5432 -d postgres:16
 
 Then `DATABASE_URL = postgresql://postgres:bbn@localhost:5432/postgres`. Start it again later with `docker start bbn-db`.
 
-#### 5. Fill in `.env`
+### 5. Fill in `.env`
 
 Open the `.env` you copied in step 1.
 
@@ -126,7 +126,7 @@ Open the `.env` you copied in step 1.
 | `WEBHOOK_URL` | No | Not required. A Discord webhook that gets a line for every command used. To add one: in your test server, **Edit Channel -> Integrations -> Webhooks -> New Webhook -> Copy Webhook URL**, and paste it here in quotes. Leave as `""` to skip logging to a webhook. |
 | `type` to `client_x509_cert_url` | No | Unneeded. `client_secret.json` from step 3 covers this. |
 
-#### 6. Run it and test it
+### 6. Run it and test it
 
 ```bash
 # Activate the virtual environment
@@ -139,7 +139,7 @@ If the bot prints something like `..has connected to the following guild: <your 
 To stop the bot, use Ctrl+C on the terminal.
 Make sure you don't paste your startup logs anywhere public - Startup currently prints your full `DATABASE_URL`, password included.
 
-#### 7. Common commands to test the bot
+### 7. Common commands to test the bot
 
 **Try** `~help` and `~about` in your test server to see if the bot is awake.
 
@@ -156,9 +156,9 @@ If all the commmands work, congratulations! You have successfully installed your
 
 If you get stuck on anything, or have any doubts, please feel free to ask on the BBN discord. Just try not to send any secrets!
 
-### Intents and permissions
+## Intents and permissions
 
-#### Gateway intents
+### Gateway intents
 
 The bot turns the default intents on by itself in `bot.py`, but the two privileged ones must also be turned on in the Developer Portal (step 2), or the bot won't work.
 
@@ -170,7 +170,7 @@ The bot turns the default intents on by itself in `bot.py`, but the two privileg
 
 The bot doesn't use the Presence intent.
 
-#### Discord permissions
+### Discord permissions
 
 **Administrator** is the simplest permission to grant for the bot to work, and is fine for a test server. Without it, give the bot's role these permissions:
 
@@ -187,7 +187,7 @@ The bot doesn't use the Presence intent.
 | Pin Messages, Manage Messages | **Pin Messages** for pinning and unpinning (`~pin`, `~pinme`, `~unpin`). **Manage Messages** for deleting its own messages, and deleting other people's messages for a few commands. |
 | Create Public Threads, Manage Threads | `~threadhydra`, `~forumhydra`, and archiving a thread or post when its puzzle moves to the archive. |
 
-### Hosting on GCloud
+## Hosting on GCloud
 
 This guide sets up a private copy of Bot Be Named (BBN) on Google Cloud, for teams who want their own bot instance, covering how to make a small VM, install the bot and start it. The public instance of BBN is hosted with Google Cloud.
 
@@ -198,9 +198,9 @@ There are two sections, so follow the one for your team:
 
 It is suggested you read the guide in its entirety before you start. Commands in this guide are to be done in an SSH window in the VM unless otherwise noted. Commands starting with `~` go in Discord.
 
-#### For any team
+### For any team
 
-##### Before you start
+#### Before you start
 
 You need:
 
@@ -210,7 +210,7 @@ You need:
 
 Your bot will need its own database, and you'll set up tethers, solver roles and custom commands again.
 
-###### Cost
+##### Cost
 
 These are Google's prices in US dollars for Iowa (`us-central1`) in January 2027, before tax.
 
@@ -225,7 +225,7 @@ It may cost much less. Google's [free tier](https://docs.cloud.google.com/free/d
 
 Other `e2` tiers and VM types (e.g., `c4`) are available. You can start on `e2-micro` and switch later (and vice versa). Stop the VM, press **Edit**, change the machine type and start it again.
 
-##### Part 1: Create the VM
+#### Part 1: Create the VM
 
 Open the [VM list](https://console.cloud.google.com/compute/instances) in your project, and turn on the Compute Engine API if it asks. Press **Create instance**, set the options below and leave the rest as they are. Then press **Create**.
 
@@ -240,7 +240,7 @@ Open the [VM list](https://console.cloud.google.com/compute/instances) in your p
 
 When it's running, press **SSH** next to it. A terminal popup opens which gives you direct access to the VM. Run every command in this guide there, unless otherwise stated. You don't need an SSH key.
 
-##### Part 2: Install the bot
+#### Part 2: Install the bot
 
 Run these one block at a time.
 
@@ -326,7 +326,7 @@ To run different code, change the branch name and repo URL in the `git clone` pa
    sudo systemctl daemon-reload
    ```
 
-##### Part 3: Add the credentials
+#### Part 3: Add the credentials
 
 The [setup steps](#before-you-start) earlier in this README explain how to make each one. Don't post them or commit them to GitHub.
 
@@ -356,7 +356,7 @@ You can either set every hunt sheet you'll use to "Anyone with the link" can edi
 sudo grep client_email /opt/bbn/bot-be-named/client_secret.json
 ```
 
-##### Part 4: Test it
+#### Part 4: Test it
 
 Use a test server that doesn't have the public BBN, otherwise both bots will answer. If your server hasn't used BBN before, feel free to skip the test server, and add your bot directly to the hunt server. If your server has BBN in it right now, **do not kick it yet.**
 
@@ -378,7 +378,7 @@ Use a test server that doesn't have the public BBN, otherwise both bots will ans
    - `~chanhydra "Test Puzzle"` and `~threadhydra "Test Thread"`
    - `~solvedhydra "ANSWER"` and `~mtahydra`
 
-##### Part 5: Adding it to your hunt server
+#### Part 5: Adding it to your hunt server
 
 **If the public BBN is in your server, kicking it deletes that server's tethers, solver roles, custom commands and prefix from its database.** Write down anything you want to keep first. Your sheets and channels aren't touched.
 
@@ -395,7 +395,7 @@ Use a test server that doesn't have the public BBN, otherwise both bots will ans
 
 The same rule applies to your own bot: if you kick it while it's running, it deletes that server's data. To remove it for a while and keep the data, stop it first with `sudo systemctl stop bbn`.
 
-##### Running your own fork
+#### Running your own fork
 
 To make your own changes, [fork BBN](https://github.com/PuzzleTechHub/bot-be-named/fork) first. A fork is your team's own copy of the code. It's still public on GitHub, so never commit secrets to it. You can also run your fork's `main` without changing anything.
 
@@ -432,7 +432,7 @@ The steps below put your changes on a branch and run the VM from that branch. Co
 
 Never commit `.env` or `client_secret.json`. Git already ignores both.
 
-##### Updating the bot
+#### Updating the bot
 
 This gets the latest code from the branch/fork your VM is using, then restarts the bot.
 
@@ -446,7 +446,7 @@ sudo systemctl restart bbn
 
 Changes to `main` don't reach your branch/fork until you merge them in.
 
-##### If something breaks
+#### If something breaks
 
 | Problem | What to do |
 | --- | --- |
@@ -461,7 +461,7 @@ Changes to `main` don't reach your branch/fork until you merge them in.
 
 Check logs for passwords before you share them. If you're stuck, ask in the BBN Discord.
 
-##### Switching back
+#### Switching back
 
 1. Stop the bot.
 
@@ -475,7 +475,7 @@ Check logs for passwords before you share them. If you're stuck, ask in the BBN 
 
 Your bot's data stays in your database, so it's there next time if you keep the Supabase project.
 
-#### For The Mathemagicians
+### For The Mathemagicians
 
 This is a guide for future tech to boot our private instance of the bot for MIT Mystery Hunt. We swap the public BBN in our hunt server for a private bot. It runs on its own VM, from its own branch of the BBN repo, so we can add ad hoc features without affecting anyone else.
 
@@ -488,7 +488,7 @@ This is a guide for future tech to boot our private instance of the bot for MIT 
 
 **Never kick either bot from a server while it's running.** Since both bots share the same database, any of them that get kicked deletes our server's tethers, roles and custom commands from the database. Stop the bot before kicking it.
 
-##### Step 1: Make the branch
+#### Step 1: Make the branch
 
 `mh27` already exists, so skip this for Mystery Hunt 2027. For future Mystery Hunts, simply change the branch name created below. You need push access to the BBN repo.
 
@@ -506,7 +506,7 @@ git commit -m "Say what you changed"
 git push -u origin mh27
 ```
 
-##### Step 2: Set up the VM
+#### Step 2: Set up the VM
 
 Follow [part 1](#part-1-create-the-vm), [part 2](#part-2-install-the-bot) and [part 3](#part-3-add-the-credentials) of the guide above, with these changes:
 
@@ -519,7 +519,7 @@ Follow [part 1](#part-1-create-the-vm), [part 2](#part-2-install-the-bot) and [p
 
 - **Part 3, step 1:** copy the public bot's `.env` as shown below, instead of filling in a blank one. Then carry on from step 2 there. Don't make a new bot or database.
 
-###### Copy `.env` from the public bot
+##### Copy `.env` from the public bot
 
 This file holds the public bot's secrets, so ask Tim before you copy it.
 
@@ -548,7 +548,7 @@ This file holds the public bot's secrets, so ask Tim before you copy it.
    rm ~/prod.env
    ```
 
-##### Step 3: Test it
+#### Step 3: Test it
 
 Follow [part 4](#part-4-test-it) in a server the public bot isn't in. Then stop the private bot until you're ready to switch:
 
@@ -556,7 +556,7 @@ Follow [part 4](#part-4-test-it) in a server the public bot isn't in. Then stop 
 sudo systemctl stop bbn
 ```
 
-##### Step 4: Switch over
+#### Step 4: Switch over
 
 This takes the public bot offline in every server for a few minutes. Nobody should push to `main` until step 3 below is done, because pushing restarts the public bot.
 
@@ -585,7 +585,7 @@ Open an SSH window for each VM. The service is called `bbn` on both, so check th
 
 6. Run `~help` and `~showtether`. Each should get exactly one reply.
 
-##### Updating the private bot
+#### Updating the private bot
 
 Push your changes to `mh27`, then follow [Updating the bot](#updating-the-bot) on `bbn-private`. Changes to `main` don't reach `mh27` until you merge them in. To do that, run these on your own computer first:
 
@@ -596,7 +596,7 @@ git merge origin/main
 git push
 ```
 
-##### After Mystery Hunt
+#### After Mystery Hunt
 
 1. On `bbn-private`, stop the private bot. The second command must say `inactive`.
 
@@ -610,13 +610,13 @@ git push
 4. In the VM list, tick `bbn-private` and press **Delete**. This can't be undone, and don't delete production. Check twice.
 5. Delete the service account key you made for this VM in Google Cloud.
 
-### Hosting on Fly.io
+## Hosting on Fly.io
 
 You can also use [Fly.io](https://dev.to/denvercoder1/hosting-a-python-discord-bot-for-free-with-flyio-3k19) for the bot hosting. Fly.io used to have a [free tier](https://fly.io/docs/about/pricing/#legacy-hobby-plan) as long as your monthly cost was below 5 USD.
 
 You can set up automatic Continuous Deployment (CD) on Fly.io. [Follow the instructions here](https://dev.to/denvercoder1/hosting-a-python-discord-bot-for-free-with-flyio-3k19)
 
-### Hosting on Heroku and Heroku Postgres
+## Hosting on Heroku and Heroku Postgres
 The instructions for [hosting on Heroku](https://medium.com/@linda0511ny/create-host-a-discord-bot-with-heroku-in-5-min-5cb0830d0ff2) are linked. You may need the [heroku CLI client for hosting](https://medium.com/analytics-vidhya/how-to-install-heroku-cli-in-windows-pc-e3cf9750b4ae).
 
 If you're using Heroku's PostgresSQL add-on instead, first [install the add-on](https://elements.heroku.com/addons/heroku-postgresql) then [set it up](https://devcenter.heroku.com/articles/heroku-postgresql) to attach your app to the Postgres. Now you can look at `Heroku - Dashboard - Resources - Add Ons` to look at the app on Heroku, and copy the URI given from Postgres add-on to the respective line in the `.env file`
@@ -625,7 +625,7 @@ If you have github + heroku, using Heroku's [Github integration](https://devcent
 
 When deploying on heroku, any variables stored in .env locally cannot be pushed to any public repos. It's advisable to use [Heroku Config Vars](https://devcenter.heroku.com/articles/config-vars) to store them.
 
-### Other useful notes
+## Other useful notes
 
 While only the above are necessary to run the code when deployed, some OSes might require additional installations to also run locally.
 
@@ -634,7 +634,7 @@ For example, on Ubuntu, you also need -
 sudo apt-get install postgresql-client-common postgresql-client
 ```
 
-## Current Modules
+# Current Modules
 
 - [Admin](./modules/admin) for administrator commands
 - [Archive](./modules/archive) for downloading channel/category/server contents into a Zip file
@@ -652,7 +652,7 @@ sudo apt-get install postgresql-client-common postgresql-client
 - [Sheets](./modules/sheets) for working with Google Sheets during puzzlehunts
 - [Time](./modules/time) for finding the time anywhere in the world
 
-## Acknowledgements
+# Acknowledgements
 
 The majority of this bot was written by [TheOriginalSoni](https://github.com/TheOriginalSoni).
 
@@ -662,7 +662,7 @@ There are multiple repositories and code that BBN borrowed code from. Further in
 
 Channel archives are made with [DiscordChatExporter](https://github.com/Tyrrrz/DiscordChatExporter) by [Oleksii Holub (Tyrrrz)](https://github.com/Tyrrrz), used under the MIT License. BBN doesn't include it, but downloads it from a pinned release. See the [Archive module](./modules/archive) for details.
 
-## Contributing/Issues
+# Contributing/Issues
 
 See [Contributing.MD](/.github/CONTRIBUTING.md) for the full contribution guidelines. No AI, be on discord, be a human.
 
